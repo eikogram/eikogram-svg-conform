@@ -35,6 +35,17 @@ module SvgConform
         map "allow_rdf_metadata", to: :allow_rdf_metadata
       end
 
+      def coverage
+        allowed = allowed_namespaces.to_a
+        allowed += RDF_NAMESPACES if allow_rdf_metadata && !allowed.empty?
+        namespaces = (allowed + disallowed_namespaces.to_a).uniq
+        super.merge(
+          elements: ["svg"], attributes: ["xmlns"],
+          attribute_patterns: namespaces.map { |namespace| "{#{namespace}}*" },
+          scope: "element-namespace"
+        )
+      end
+
       def validate_document(document, context)
         root = document.root
         return unless root

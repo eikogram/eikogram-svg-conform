@@ -23,6 +23,17 @@ module SvgConform
         map "black_and_white_threshold", to: :black_and_white_threshold
       end
 
+      COLOR_PROPERTIES = %w[fill stroke color stop-color flood-color
+                            lighting-color].freeze
+
+      def coverage
+        super.merge(
+          attributes: COLOR_PROPERTIES + ["style"],
+          attribute_patterns: COLOR_PROPERTIES.map { |property| "style:#{property}" },
+          scope: "color-restriction",
+        )
+      end
+
       def check(node, context)
         return unless element?(node)
 
@@ -45,10 +56,7 @@ module SvgConform
         element_name = node_or_element.name
 
         # Check color-related attributes
-        color_attributes = %w[fill stroke color stop-color flood-color
-                              lighting-color]
-
-        color_attributes.each do |attr_name|
+        COLOR_PROPERTIES.each do |attr_name|
           value = get_attribute(node_or_element, attr_name)
           next if value.nil? || value.empty?
 
@@ -72,10 +80,7 @@ module SvgConform
         return unless style_value
 
         styles = parse_style(style_value)
-        color_properties = %w[fill stroke color stop-color flood-color
-                              lighting-color]
-
-        color_properties.each do |prop|
+        COLOR_PROPERTIES.each do |prop|
           value = styles[prop]
           next if value.nil? || value.empty?
 

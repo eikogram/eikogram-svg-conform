@@ -45,12 +45,22 @@ RSpec.describe SvgConform::CoverageMatrix do
     end
 
     it "reports document scope for a requirement without a coverage override" do
+      profile = SvgConform::Profiles.get(:svg_1_2_rfc)
+
+      expect(profile.coverage_matrix.fetch("id_references")).to eq(
+        type: "IdReferenceRequirement",
+        coverage: { elements: [], attributes: [], attribute_patterns: [],
+                    scope: "document" },
+      )
+    end
+
+    it "reports the viewBox attribute of the svg element" do
       profile = SvgConform::Profiles.get(:base)
 
       expect(profile.coverage_matrix.fetch("viewbox_required")).to eq(
         type: "ViewboxRequiredRequirement",
-        coverage: { elements: [], attributes: [], attribute_patterns: [],
-                    scope: "document" },
+        coverage: { elements: ["svg"], attributes: ["viewBox"],
+                    attribute_patterns: [], scope: "root-element" },
       )
     end
 
