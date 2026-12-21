@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "svg_conform"
+require "eikogram/svg_conform"
 
 RSpec.describe "SvgCheck Compatibility" do
   let(:input_dir) { File.join(__dir__, "fixtures", "svgcheck", "inputs") }
@@ -25,14 +25,14 @@ RSpec.describe "SvgCheck Compatibility" do
           svgcheck_content = File.read(svgcheck_out_file).strip
 
           # Parse svgcheck output
-          parser = SvgConform::ExternalCheckers::Svgcheck::Parser.new
+          parser = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Parser.new
           svgcheck_report = parser.parse(svgcheck_content, nil,
                                          filename: "#{basename}.svg")
 
-          # Validate with svg_conform
-          validator = SvgConform::Validator.new(profile: "svg_1_2_rfc")
+          # Validate with eikogram-svg-conform
+          validator = Eikogram::SvgConform::Validator.new(profile: "svg_1_2_rfc")
           result = validator.validate_file(input_file)
-          our_report = SvgConform::ConformanceReport.from_svg_conform_result(
+          our_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
             "#{basename}.svg",
             result,
             profile: "svg_1_2_rfc",
@@ -57,7 +57,7 @@ RSpec.describe "SvgCheck Compatibility" do
           svgcheck_repaired = File.read(repair_file)
 
           # Apply our remediations
-          runner = SvgConform::RemediationRunner.new(profile: "svg_1_2_rfc")
+          runner = Eikogram::SvgConform::RemediationRunner.new(profile: "svg_1_2_rfc")
           result = runner.run_remediation_file(input_file)
 
           # If svgcheck repair output is empty, it means no repair was needed/possible
@@ -88,7 +88,7 @@ RSpec.describe "SvgCheck Compatibility" do
         it "handles the same elements as svgcheck" do
           # Test that we can at least parse the same files svgcheck can handle
           expect do
-            SvgConform::Document.from_file(input_file)
+            Eikogram::SvgConform::Document.from_file(input_file)
           end.not_to raise_error
         end
       end
@@ -121,14 +121,14 @@ RSpec.describe "SvgCheck Compatibility" do
       skip "No svgcheck output for colors test" unless File.exist?(svgcheck_out_file)
 
       # Parse svgcheck output
-      parser = SvgConform::ExternalCheckers::Svgcheck::Parser.new
+      parser = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Parser.new
       svgcheck_report = parser.parse(File.read(svgcheck_out_file), nil,
                                      filename: "colors.svg")
 
-      # Validate with svg_conform
-      validator = SvgConform::Validator.new(profile: "svg_1_2_rfc")
+      # Validate with eikogram-svg-conform
+      validator = Eikogram::SvgConform::Validator.new(profile: "svg_1_2_rfc")
       result = validator.validate_file(colors_file)
-      our_report = SvgConform::ConformanceReport.from_svg_conform_result(
+      our_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
         "colors.svg",
         result,
         profile: "svg_1_2_rfc",
@@ -208,17 +208,17 @@ RSpec.describe "SvgCheck Compatibility" do
           temp.close
 
           # Validate extracted SVG
-          validator = SvgConform::Validator.new(profile: "svg_1_2_rfc")
+          validator = Eikogram::SvgConform::Validator.new(profile: "svg_1_2_rfc")
           result = validator.validate_file(temp.path)
           temp.unlink
 
           # Parse svgcheck output for comparison
-          parser = SvgConform::ExternalCheckers::Svgcheck::Parser.new
+          parser = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Parser.new
           svgcheck_report = parser.parse(File.read(svgcheck_out_file), nil,
                                          filename: filename)
 
           # Create our report
-          our_report = SvgConform::ConformanceReport.from_svg_conform_result(
+          our_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
             filename,
             result,
             profile: "svg_1_2_rfc",
@@ -255,13 +255,13 @@ RSpec.describe "SvgCheck Compatibility" do
 
         begin
           svgcheck_content = File.read(out_file)
-          parser = SvgConform::ExternalCheckers::Svgcheck::Parser.new
+          parser = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Parser.new
           svgcheck_report = parser.parse(svgcheck_content, nil,
                                          filename: "#{basename}.svg")
 
-          validator = SvgConform::Validator.new(profile: "svg_1_2_rfc")
+          validator = Eikogram::SvgConform::Validator.new(profile: "svg_1_2_rfc")
           result = validator.validate_file(input_file)
-          our_report = SvgConform::ConformanceReport.from_svg_conform_result(
+          our_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
             "#{basename}.svg", result, profile: "svg_1_2_rfc",
                                        use_svgcheck_mapping: true
           )
@@ -300,7 +300,7 @@ RSpec.describe "SvgCheck Compatibility" do
 
   def run_our_validator(input_file)
     svg_content = File.read(input_file)
-    validator = SvgConform::Validator.new
+    validator = Eikogram::SvgConform::Validator.new
     result = validator.validate(svg_content, profile: :svg_1_2_rfc)
 
     # Convert our errors to svgcheck-like format
@@ -314,9 +314,9 @@ RSpec.describe "SvgCheck Compatibility" do
   end
 
   def run_our_fixer(input_file)
-    document = SvgConform::Document.from_file(input_file)
-    profile = SvgConform::Profiles.svg_1_2_rfc
-    fixer = SvgConform::Fixer.new(profile)
+    document = Eikogram::SvgConform::Document.from_file(input_file)
+    profile = Eikogram::SvgConform::Profiles.svg_1_2_rfc
+    fixer = Eikogram::SvgConform::Fixer.new(profile)
 
     fixed_document = fixer.fix(document)
     fixed_document.to_xml

@@ -1,12 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Performance benchmark for svg_conform optimizations
+# Performance benchmark for eikogram-svg-conform optimizations
 # Measures validation speed for single and batch operations
 
 require "bundler/setup"
 require "benchmark"
-require_relative "../lib/svg_conform"
+require_relative "../lib/eikogram/svg_conform"
 
 # Helper method to create test SVG content
 def create_test_svg(element_count: 10, attribute_count: 5)
@@ -24,7 +24,7 @@ def create_test_svg(element_count: 10, attribute_count: 5)
 end
 
 puts "=" * 80
-puts "svg_conform Performance Benchmark"
+puts "eikogram-svg-conform Performance Benchmark"
 puts "=" * 80
 puts
 
@@ -35,7 +35,7 @@ test_cases = [
   { name: "Large document", elements: 100, attributes: 8 },
 ]
 
-validator = SvgConform::Validator.new
+validator = Eikogram::SvgConform::Validator.new
 
 test_cases.each do |test_case|
   puts "Test: #{test_case[:name]}"

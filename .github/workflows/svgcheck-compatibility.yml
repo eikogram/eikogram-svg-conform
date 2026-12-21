@@ -9,7 +9,7 @@ on:
     branches:
       - main
     paths:
-      - 'lib/svg_conform/**'
+      - 'lib/eikogram/svg_conform/**'
       - 'spec/svgcheck_compatibility_spec.rb'
       - 'lib/tasks/svgcheck.rake'
 
@@ -50,7 +50,7 @@ jobs:
 
       - name: Generate svgcheck test outputs
         run: |
-          bundle exec svg_conform svgcheck generate svgcheck-reference --mode both
+          bundle exec eikogram-svg-conform svgcheck generate svgcheck-reference --mode both
 
       - name: Run compatibility tests
         id: compatibility_tests
