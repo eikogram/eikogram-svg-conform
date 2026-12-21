@@ -7,11 +7,11 @@
 
 == Purpose
 
-This guide explains how to write custom requirements that work with SvgConform's SAX-based validation mode. All requirements must support SAX validation for memory-safe processing of large SVG files.
+This guide explains how to write custom requirements that work with Eikogram::SvgConform's SAX-based validation mode. All requirements must support SAX validation for memory-safe processing of large SVG files.
 
 == Architecture: Two Operating Modes
 
-SvgConform uses two distinct modes:
+Eikogram::SvgConform uses two distinct modes:
 
 [cols="1,3,3"]
 |===
@@ -96,7 +96,7 @@ SAX validation ensures the library can handle ANY file size safely. This is crit
 
 == BaseRequirement API
 
-Every requirement inherits from [`BaseRequirement`](../lib/svg_conform/requirements/base_requirement.rb) and must implement SAX validation methods.
+Every requirement inherits from [`BaseRequirement`](../lib/eikogram/svg_conform/requirements/base_requirement.rb) and must implement SAX validation methods.
 
 === Required Methods
 
@@ -106,8 +106,8 @@ Called for each element as it's parsed.
 
 **Parameters**:
 
-* `element` ([`ElementProxy`](../lib/svg_conform/element_proxy.rb)) - Lightweight element representation
-* `context` ([`ValidationContext`](../lib/svg_conform/validation_context.rb)) - Validation state
+* `element` ([`ElementProxy`](../lib/eikogram/svg_conform/element_proxy.rb)) - Lightweight element representation
+* `context` ([`ValidationContext`](../lib/eikogram/svg_conform/validation_context.rb)) - Validation state
 
 **ElementProxy Properties**:
 
@@ -406,7 +406,7 @@ Here's a complete requirement that uses multiple patterns:
 
 [source,ruby]
 ----
-module SvgConform
+module Eikogram::SvgConform
   module Requirements
     class CompleteExampleRequirement < BaseRequirement
       # Configuration
@@ -470,8 +470,8 @@ end
 ----
 RSpec.describe CompleteExampleRequirement do
   let(:requirement) { described_class.new(max_depth: 5) }
-  let(:profile) { SvgConform::Profile.new.tap { |p| p.add_requirement(requirement) } }
-  let(:validator) { SvgConform::Validator.new }
+  let(:profile) { Eikogram::SvgConform::Profile.new.tap { |p| p.add_requirement(requirement) } }
+  let(:validator) { Eikogram::SvgConform::Validator.new }
   
   it "validates depth" do
     svg = <<~SVG
@@ -557,7 +557,7 @@ Writing SAX-compatible requirements ensures your validation:
 
 - ✅ Works with files of any size
 - ✅ Never hangs or crashes on large files
-- ✅ Integrates seamlessly with SvgConform
+- ✅ Integrates seamlessly with Eikogram::SvgConform
 - ✅ Provides consistent performance
 
 Remember:
@@ -572,5 +572,5 @@ Remember:
 * link:../README.adoc[Main Documentation]
 * link:api_reference.adoc[API Reference]
 * link:requirements.adoc[Built-in Requirements]
-* link:../lib/svg_conform/requirements/base_requirement.rb[BaseRequirement Source]
-* link:../lib/svg_conform/element_proxy.rb[ElementProxy Source]
+* link:../lib/eikogram/svg_conform/requirements/base_requirement.rb[BaseRequirement Source]
+* link:../lib/eikogram/svg_conform/element_proxy.rb[ElementProxy Source]

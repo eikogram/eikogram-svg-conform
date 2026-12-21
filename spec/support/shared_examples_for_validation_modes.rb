@@ -6,10 +6,10 @@ RSpec.shared_examples "validates in both DOM and SAX modes" do |file_path, profi
   let(:profile) { profile_name }
 
   it "produces identical results in DOM and SAX modes" do
-    dom_result = SvgConform::Validator.new(mode: :dom).validate_file(file_path,
-                                                                     profile: profile)
-    sax_result = SvgConform::Validator.new(mode: :sax).validate_file(file_path,
-                                                                     profile: profile)
+    dom_result = Eikogram::SvgConform::Validator.new(mode: :dom).validate_file(file_path,
+                                                                               profile: profile)
+    sax_result = Eikogram::SvgConform::Validator.new(mode: :sax).validate_file(file_path,
+                                                                               profile: profile)
 
     expect(sax_result.errors.size).to eq(dom_result.errors.size),
                                       "SAX mode should produce same error count as DOM mode (DOM: #{dom_result.errors.size}, SAX: #{sax_result.errors.size})"
@@ -22,15 +22,15 @@ RSpec.shared_examples "validates in both DOM and SAX modes" do |file_path, profi
   end
 
   it "DOM mode validates correctly" do
-    result = SvgConform::Validator.new(mode: :dom).validate_file(file_path,
-                                                                 profile: profile)
-    expect(result).to be_a(SvgConform::ValidationResult)
+    result = Eikogram::SvgConform::Validator.new(mode: :dom).validate_file(file_path,
+                                                                           profile: profile)
+    expect(result).to be_a(Eikogram::SvgConform::ValidationResult)
   end
 
   it "SAX mode validates correctly" do
-    result = SvgConform::Validator.new(mode: :sax).validate_file(file_path,
-                                                                 profile: profile)
-    expect(result).to be_a(SvgConform::ValidationResult)
+    result = Eikogram::SvgConform::Validator.new(mode: :sax).validate_file(file_path,
+                                                                           profile: profile)
+    expect(result).to be_a(Eikogram::SvgConform::ValidationResult)
   end
 
   describe "performance comparison" do
@@ -38,13 +38,13 @@ RSpec.shared_examples "validates in both DOM and SAX modes" do |file_path, profi
       skip "Performance test - run manually for large files"
 
       dom_time = Benchmark.realtime do
-        SvgConform::Validator.new(mode: :dom).validate_file(file_path,
-                                                            profile: profile)
+        Eikogram::SvgConform::Validator.new(mode: :dom).validate_file(file_path,
+                                                                      profile: profile)
       end
 
       sax_time = Benchmark.realtime do
-        SvgConform::Validator.new(mode: :sax).validate_file(file_path,
-                                                            profile: profile)
+        Eikogram::SvgConform::Validator.new(mode: :sax).validate_file(file_path,
+                                                                      profile: profile)
       end
 
       expect(sax_time).to be <= dom_time
@@ -57,10 +57,10 @@ RSpec.shared_examples "validates content in both modes" do |svg_content, profile
   let(:profile) { profile_name }
 
   it "produces identical results for content validation" do
-    dom_result = SvgConform::Validator.new(mode: :dom).validate(content,
-                                                                profile: profile)
-    sax_result = SvgConform::Validator.new(mode: :sax).validate(content,
-                                                                profile: profile)
+    dom_result = Eikogram::SvgConform::Validator.new(mode: :dom).validate(content,
+                                                                          profile: profile)
+    sax_result = Eikogram::SvgConform::Validator.new(mode: :sax).validate(content,
+                                                                          profile: profile)
 
     expect(sax_result.errors.size).to eq(dom_result.errors.size),
                                       "SAX mode should produce same error count as DOM mode (DOM: #{dom_result.errors.size}, SAX: #{sax_result.errors.size})"

@@ -1,6 +1,6 @@
 = Image Quality Metric
 
-SvgConform provides a quality metric system for analyzing and scoring SVG files
+Eikogram::SvgConform provides a quality metric system for analyzing and scoring SVG files
 across multiple dimensions including conformance, complexity, and content health.
 
 The quality reports are fully object-oriented: the same report object supports
@@ -156,10 +156,10 @@ base_score.clamp(0, 100)
 
 [source,ruby]
 ----
-require 'svg_conform'
+require 'eikogram/svg_conform'
 
 # Create analyzer and analyze a file
-analyzer = SvgConform::ImageQualityAnalyzer.new
+analyzer = Eikogram::SvgConform::ImageQualityAnalyzer.new
 report = analyzer.analyze('image.svg')
 
 # Access report attributes
@@ -293,14 +293,14 @@ puts result[:quality_level]  # => :good
 [source,ruby]
 ----
 # Load custom configuration from YAML
-config = SvgConform::QualityMetrics::Configuration.from_yaml('custom_metrics.yml')
+config = Eikogram::SvgConform::QualityMetrics::Configuration.from_yaml('custom_metrics.yml')
 
 # Or create from a Hash
-config = SvgConform::QualityMetrics::Configuration.from_hash({
+config = Eikogram::SvgConform::QualityMetrics::Configuration.from_hash({
   quality_levels: { excellent: { min_score: 95 } }
 })
 
-analyzer = SvgConform::ImageQualityAnalyzer.new(config: config)
+analyzer = Eikogram::SvgConform::ImageQualityAnalyzer.new(config: config)
 ----
 
 === Filtering and Processing Reports

@@ -1,5 +1,5 @@
 # SVGCheck Compatibility Mapping Configuration
-# This file defines how svgcheck error messages map to SvgConform requirements
+# This file defines how svgcheck error messages map to Eikogram::SvgConform requirements
 
 # Message pattern mappings - patterns are evaluated in order
 message_patterns:
@@ -93,7 +93,7 @@ message_patterns:
     requirement: "style"
     semantic_key: "style_malformed:${1}"
 
-  # SvgConform malformed style declaration pattern
+  # Eikogram::SvgConform malformed style declaration pattern
   - pattern: "Malformed style declaration '(.+)' found\\. Declaration removed\\."
     requirement: "style"
     semantic_key: "malformed_style_field:${1}"
@@ -118,7 +118,7 @@ message_patterns:
     requirement: "style"
     semantic_key: "malformed_style_field_brackets:${1}"
 
-# Requirement ID mappings - direct mappings for SvgConform requirement IDs
+# Requirement ID mappings - direct mappings for Eikogram::SvgConform requirement IDs
 requirement_mappings:
   allowed_elements: "allowed_elements"
   namespace_attributes: "namespace_attributes"

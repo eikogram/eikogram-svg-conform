@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../svg_conform/external_checkers"
+require_relative "../eikogram/svg_conform/external_checkers"
 
 namespace :svgcheck do
   desc "Generate svgcheck outputs for test files"
@@ -9,14 +9,14 @@ namespace :svgcheck do
 
     puts "🔧 Generating svgcheck outputs (mode: #{mode})..."
 
-    checker = SvgConform::ExternalCheckers::Svgcheck::Checker.new
+    checker = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Checker.new
 
     unless checker.available?
       puts "❌ svgcheck not available. Please ensure Python 3 and svgcheck are installed."
       exit 1
     end
 
-    generator = SvgConform::ExternalCheckers::Svgcheck::OutputGenerator.new
+    generator = Eikogram::SvgConform::ExternalCheckers::Svgcheck::OutputGenerator.new
     test_files = find_test_files
 
     if test_files.empty?
@@ -61,7 +61,7 @@ namespace :svgcheck do
   task :compare do
     puts "🔍 Comparing svg_conform validation against svgcheck outputs..."
 
-    comparator = SvgConform::ExternalCheckers::Svgcheck::ReportComparator.new
+    comparator = Eikogram::SvgConform::ExternalCheckers::Svgcheck::ReportComparator.new
     results = comparator.compare_all_test_files
 
     puts "\n📊 COMPARISON SUMMARY:"
@@ -82,7 +82,7 @@ namespace :svgcheck do
   task :validate_profile do
     puts "🔍 Validating svg_1_2_rfc profile against svgcheck source..."
 
-    validator = SvgConform::ExternalCheckers::Svgcheck::ProfileValidator.new
+    validator = Eikogram::SvgConform::ExternalCheckers::Svgcheck::ProfileValidator.new
     results = validator.validate_profile("config/profiles/svg_1_2_rfc.yml")
 
     puts "\n📊 VALIDATION SUMMARY:"

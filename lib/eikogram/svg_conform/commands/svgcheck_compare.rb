@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+require "paint"
+
+module Eikogram
+  module SvgConform
+    module Commands
+      # Compare command for comparing Eikogram::SvgConform validation with svgcheck reports
+      class SvgcheckCompare
+        class CompareError < Thor::Error; end
+
+        def initialize(file, options)
+          @file = file
+          @options = options
+          # Paint doesn't need initialization like Pastel
+        end
+
+        def execute
+          # Determine the correct file to validate
+          validation_file = determine_validation_file(@file)
+
+          unless File.exist?(validation_file)
+            raise CompareError, "File '#{validation_file}' not found"
+          end
+
+          # Find or use specified svgcheck report
+          svgcheck_report_path = find_svgcheck_report
+          unless svgcheck_report_path && File.exist?(svgcheck_report_path)
+            raise CompareError,
+                  "svgcheck report not found#{" - expected: #{svgcheck_report_path}" if svgcheck_report_path}"
+          end
+
+          # Load svgcheck report using the new external checker parser
+          parser = Eikogram::SvgConform::ExternalCheckers::Svgcheck::Parser.new
+          error_content = File.read(svgcheck_report_path)
+          svgcheck_report = parser.parse(error_content, nil,
+                                         filename: File.basename(@file))
+
+          # Generate Eikogram::SvgConform report using the correct validation file
+          validator = Eikogram::SvgConform::Validator.new
+          result = validator.validate_file(validation_file,
+                                           profile: @options[:profile].to_sym)
+          svg_conform_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
+            File.basename(@file),
+            result,
+            profile: @options[:profile].to_sym,
+          )
+
+          # Compare the reports
+          comparator = Eikogram::SvgConform::ReportComparator.new
+          comparator.compare_reports(svg_conform_report, svgcheck_report,
+                                     File.basename(@file))
+        end
+
+        private
+
+        def determine_validation_file(file)
+          # If the file is in a Results directory, try to find the original in Tests directory
+          if file.include?("/Results/")
+            test_file = file.gsub("/Results/", "/Tests/")
+            return test_file if File.exist?(test_file)
+          end
+
+          # Otherwise use the original file
+          file
+        end
+
+        def find_svgcheck_report
+          return @options[:svgcheck_report] if @options[:svgcheck_report]
+
+          # Auto-detect based on file name
+          base_name = File.basename(@file)
+
+          # Try common locations
+          possible_paths = [
+            "spec/fixtures/svgcheck_reports/#{base_name}.svgcheck.yaml",
+            "#{File.dirname(@file)}/#{base_name}.svgcheck.yaml",
+            "#{@file}.svgcheck.yaml",
+          ]
+
+          possible_paths.find { |path| File.exist?(path) }
+        end
+      end
+    end
+  end
+end
