@@ -21,6 +21,23 @@ module SvgConform
         map "strict_mode", to: :strict_mode
       end
 
+      OTHER_REFERENCE_ATTRIBUTES = %w[clip-path mask filter marker-start
+                                      marker-mid marker-end fill stroke].freeze
+
+      def coverage
+        elements = []
+        attributes = %w[id]
+        if check_use_elements
+          elements << "use"
+          attributes.push("href", "xlink:href")
+        end
+        if check_other_references
+          attributes.push("style", *OTHER_REFERENCE_ATTRIBUTES)
+        end
+        super.merge(elements: elements, attributes: attributes,
+                    scope: "references")
+      end
+
       def initialize(*args)
         super
         # No instance state - validation state stored in context

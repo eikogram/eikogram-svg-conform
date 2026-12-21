@@ -6,6 +6,16 @@ require "set"
 module SvgConform
   module Requirements
     class IdReferenceRequirement < BaseRequirement
+      COVERED_ATTRIBUTES = %w[
+        id style href xlink:href
+        fill stroke marker-start marker-mid marker-end clip-path mask filter
+        for aria-labelledby aria-describedby aria-controls aria-owns
+      ].freeze
+
+      def coverage
+        super.merge(attributes: COVERED_ATTRIBUTES, scope: "references")
+      end
+
       # Nested State class - requirement owns its state structure
       class State
         attr_accessor :collected_ids, :url_refs, :href_refs, :other_refs

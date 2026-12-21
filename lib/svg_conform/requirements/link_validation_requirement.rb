@@ -6,6 +6,13 @@ require_relative "../references/reference_classifier"
 module SvgConform
   module Requirements
     class LinkValidationRequirement < BaseRequirement
+      IRI_ATTRIBUTES = %w[src action formaction cite longdesc usemap].freeze
+
+      def coverage
+        super.merge(attributes: %w[href xlink:href] + IRI_ATTRIBUTES,
+                    scope: "references")
+      end
+
       def check(node, context)
         return unless element?(node)
 
@@ -35,8 +42,7 @@ module SvgConform
         end
 
         # Check other IRI attributes
-        iri_attributes = %w[src action formaction cite longdesc usemap]
-        iri_attributes.each do |attr_name|
+        IRI_ATTRIBUTES.each do |attr_name|
           iri_value = get_attribute(node, attr_name)
           next unless iri_value
 
@@ -80,8 +86,7 @@ module SvgConform
         end
 
         # Check other IRI attributes
-        iri_attributes = %w[src action formaction cite longdesc usemap]
-        iri_attributes.each do |attr_name|
+        IRI_ATTRIBUTES.each do |attr_name|
           iri_value = element.raw_attributes[attr_name]
           next unless iri_value
 

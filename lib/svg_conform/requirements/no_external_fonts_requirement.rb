@@ -19,6 +19,21 @@ module SvgConform
         map "check_style_fonts", to: :check_style_fonts
       end
 
+      def coverage
+        elements = []
+        attributes = []
+        if check_style_fonts
+          elements << "style"
+          attributes << "style"
+        end
+        if check_font_face
+          elements << "font-face"
+          attributes.push("href", "xlink:href")
+        end
+        super.merge(elements: elements, attributes: attributes,
+                    scope: "external-resources")
+      end
+
       def check(node, context)
         return unless element?(node)
 

@@ -19,6 +19,18 @@ module SvgConform
         map "check_style_images", to: :check_style_images
       end
 
+      def coverage
+        elements = []
+        attributes = []
+        if check_image_elements
+          elements << "image"
+          attributes.push("href", "xlink:href")
+        end
+        attributes << "style" if check_style_images
+        super.merge(elements: elements, attributes: attributes,
+                    scope: "external-resources")
+      end
+
       def check(node, context)
         return unless element?(node)
 

@@ -6,6 +6,10 @@ module SvgConform
   module Requirements
     # Collects all ID definitions in the document for reference validation
     class IdCollectionRequirement < BaseRequirement
+      def coverage
+        super.merge(attributes: %w[id], scope: "references")
+      end
+
       def check(node, context)
         return unless element?(node)
 
