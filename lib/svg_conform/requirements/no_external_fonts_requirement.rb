@@ -19,18 +19,12 @@ module SvgConform
         map "check_style_fonts", to: :check_style_fonts
       end
 
+      # Only names the SAX path inspects. check_font_face is left out:
+      # check_font_face_element_sax is a no-op, so font-face-uri hrefs are
+      # not checked during validation.
       def coverage
-        elements = []
-        attributes = []
-        if check_style_fonts
-          elements << "style"
-          attributes << "style"
-        end
-        if check_font_face
-          elements << "font-face"
-          attributes.push("href", "xlink:href")
-        end
-        super.merge(elements: elements, attributes: attributes,
+        names = check_style_fonts ? ["style"] : []
+        super.merge(elements: names, attributes: names.dup,
                     scope: "external-resources")
       end
 

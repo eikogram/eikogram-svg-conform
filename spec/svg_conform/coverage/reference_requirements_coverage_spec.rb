@@ -44,10 +44,18 @@ RSpec.describe SvgConform::Profile, "#coverage_matrix" do # rubocop:disable RSpe
                              SvgConform::Requirements::NoExternalFontsRequirement)
 
       expect(coverage_for(:"metanorma-sample", id)).to include(
-        elements: %w[style font-face],
-        attributes: %w[style href xlink:href],
+        elements: %w[style],
+        attributes: %w[style],
         scope: "external-resources",
       )
+    end
+
+    it "does not claim font-face coverage the SAX check never inspects" do
+      requirement = SvgConform::Requirements::NoExternalFontsRequirement.new(
+        id: "fonts", check_font_face: true, check_style_fonts: false,
+      )
+
+      expect(requirement.coverage).to include(elements: [], attributes: [])
     end
 
     it "covers NoExternalImagesRequirement in metanorma-sample" do
