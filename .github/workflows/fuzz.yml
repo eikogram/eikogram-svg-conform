@@ -8,12 +8,12 @@ on:
     paths:
       - 'lib/**'
       - 'config/profiles/**'
-      - 'spec/svg_conform/fuzz/**'
+      - 'spec/eikogram/svg_conform/fuzz/**'
       - 'spec/support/svg_fuzz.rb'
       - 'spec/spec_helper.rb'
       - 'spec/fixtures/**'
       - 'Gemfile'
-      - 'svg_conform.gemspec'
+      - 'eikogram-svg-conform.gemspec'
       - '.github/workflows/fuzz.yml'
 
 permissions:
@@ -37,4 +37,4 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
       - name: Run parser fuzz specs
-        run: bundle exec rspec spec/svg_conform/fuzz --format documentation
+        run: bundle exec rspec spec/eikogram/svg_conform/fuzz --format documentation

@@ -8,7 +8,7 @@ Planning is complete. Implementation has not started, and every work card is
 | Card | State | Effort | Next dependency |
 | --- | --- | --- | --- |
 | 01 — Build LensCore diagnostics v1 | todo | 4–7 person-days | none |
-| 02 — Adopt LensCore in svg_conform | todo | 3–5 person-days | Card 01 candidate commit |
+| 02 — Adopt LensCore in eikogram-svg-conform | todo | 3–5 person-days | Card 01 candidate commit |
 | 03 — Ship SVG 1.1 Full/static | todo | 8–12 person-days | Card 02 adapter/citations |
 | 04 — Ship SVG 2 secure-static | todo | 4–6 person-days | Card 02 diagnostics and Card 03 shared plumbing |
 | 05 — Freeze the candidate and adoption handoff | todo | 2–4 person-days | Cards 01–04 complete |
@@ -34,7 +34,7 @@ candidate commit.
 
 ## Scope deliberately left out
 
-This plan's scope is LensCore, svg_conform adoption, and the two SVG profiles.
+This plan's scope is LensCore, eikogram-svg-conform adoption, and the two SVG profiles.
 The following are outside it:
 
 - **Actual EMF, PNG, and PostScript migrations, dependencies, and report

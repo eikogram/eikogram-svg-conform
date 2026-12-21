@@ -1,4 +1,4 @@
-= SvgConform CLI Guide
+= Eikogram::SvgConform CLI Guide
 :toc: left
 :toclevels: 3
 :sectlinks:
@@ -7,7 +7,7 @@
 
 == Purpose
 
-This guide provides comprehensive documentation for the `svg_conform` command-line interface.
+This guide provides comprehensive documentation for the `eikogram-svg-conform` command-line interface.
 
 The CLI provides tools for:
 
@@ -23,27 +23,27 @@ Install the gem:
 
 [source,bash]
 ----
-$ gem install svg_conform
+$ gem install eikogram-svg-conform
 ----
 
 Or add to your Gemfile:
 
 [source,ruby]
 ----
-gem 'svg_conform'
+gem 'eikogram-svg-conform'
 ----
 
 Verify installation:
 
 [source,bash]
 ----
-$ svg_conform version
-SvgConform 0.2.0
+$ eikogram-svg-conform version
+Eikogram::SvgConform 0.2.0
 ----
 
 == Command overview
 
-The `svg_conform` CLI provides the following commands:
+The `eikogram-svg-conform` CLI provides the following commands:
 
 * `check` - Validate and optionally remediate SVG files
 * `profiles` - List available validation profiles
@@ -60,7 +60,7 @@ The `check` command validates SVG files against a profile and optionally applies
 
 [source,bash]
 ----
-$ svg_conform check file.svg --profile=metanorma-sample
+$ eikogram-svg-conform check file.svg --profile=metanorma-sample
 ----
 
 Output example:
@@ -88,7 +88,7 @@ Validation Errors:
 
 [source,bash]
 ----
-$ svg_conform check file1.svg file2.svg file3.svg -p metanorma-sample
+$ eikogram-svg-conform check file1.svg file2.svg file3.svg -p metanorma-sample
 ----
 
 ==== Directory validation
@@ -97,7 +97,7 @@ Recursively validate all SVG files in a directory:
 
 [source,bash]
 ----
-$ svg_conform check --directory=images/ --profile=metanorma-sample
+$ eikogram-svg-conform check --directory=images/ --profile=metanorma-sample
 ----
 
 Output shows a summary table and statistics.
@@ -130,12 +130,12 @@ Available profiles:
 
 Examples:
 
-* `svg_conform check drawing.svg --profile svg_1_1_full_static`
+* `eikogram-svg-conform check drawing.svg --profile svg_1_1_full_static`
 * SVG 2 secure-static:
 
 [source,sh]
 ----
-svg_conform check drawing.svg --profile svg_2_secure_static --format json
+eikogram-svg-conform check drawing.svg --profile svg_2_secure_static --format json
 ----
 
 ==== Output format (single file)
@@ -157,13 +157,13 @@ Examples:
 [source,bash]
 ----
 # JSON output to stdout
-$ svg_conform check file.svg -p metanorma-sample --format=json
+$ eikogram-svg-conform check file.svg -p metanorma-sample --format=json
 
 # JSON output to file
-$ svg_conform check file.svg -p metanorma-sample --format=json -o report.json
+$ eikogram-svg-conform check file.svg -p metanorma-sample --format=json -o report.json
 
 # YAML output to file
-$ svg_conform check file.svg -p metanorma-sample --format=yaml -o report.yaml
+$ eikogram-svg-conform check file.svg -p metanorma-sample --format=yaml -o report.yaml
 ----
 
 ==== Remediation options
@@ -194,13 +194,13 @@ Examples:
 [source,bash]
 ----
 # Single file with custom output
-$ svg_conform check file.svg -p metanorma-sample --fix --fix-output=cleaned.svg
+$ eikogram-svg-conform check file.svg -p metanorma-sample --fix --fix-output=cleaned.svg
 
 # Multiple files to output directory
-$ svg_conform check *.svg -p metanorma-sample --fix --output-dir=fixed/
+$ eikogram-svg-conform check *.svg -p metanorma-sample --fix --output-dir=fixed/
 
 # Directory with in-place replacement (destructive!)
-$ svg_conform check -d images/ -p metanorma-sample --fix --in-place --force
+$ eikogram-svg-conform check -d images/ -p metanorma-sample --fix --in-place --force
 ----
 
 ==== Batch processing options
@@ -229,14 +229,14 @@ Examples:
 [source,bash]
 ----
 # Quiet mode - summary only
-$ svg_conform check -d images/ -p metanorma-sample -q
+$ eikogram-svg-conform check -d images/ -p metanorma-sample -q
 
 # Generate detailed JSON report
-$ svg_conform check -d images/ -p metanorma-sample \
+$ eikogram-svg-conform check -d images/ -p metanorma-sample \
   --report-format=json --report-output=full-report.json
 
 # Full workflow with manifest
-$ svg_conform check -d images/ -p metanorma-sample --fix --output-dir=fixed/ \
+$ eikogram-svg-conform check -d images/ -p metanorma-sample --fix --output-dir=fixed/ \
   --manifest=file-mapping.json --report-format=json --report-output=report.json
 ----
 
@@ -248,7 +248,7 @@ Process one SVG file:
 
 [source,bash]
 ----
-$ svg_conform check file.svg -p metanorma-sample
+$ eikogram-svg-conform check file.svg -p metanorma-sample
 ----
 
 Features:
@@ -264,7 +264,7 @@ Process multiple specified files:
 
 [source,bash]
 ----
-$ svg_conform check file1.svg file2.svg file3.svg -p metanorma-sample
+$ eikogram-svg-conform check file1.svg file2.svg file3.svg -p metanorma-sample
 ----
 
 Features:
@@ -279,7 +279,7 @@ Recursively process all SVG files in a directory:
 
 [source,bash]
 ----
-$ svg_conform check --directory=images/ -p metanorma-sample
+$ eikogram-svg-conform check --directory=images/ -p metanorma-sample
 ----
 
 Features:
@@ -297,7 +297,7 @@ Validate all SVGs before deployment:
 
 [source,bash]
 ----
-$ svg_conform check -d assets/images/ -p metanorma-sample --quiet
+$ eikogram-svg-conform check -d assets/images/ -p metanorma-sample --quiet
 
 # Exit code 0 = all valid
 # Exit code 1 = validation failures
@@ -308,7 +308,7 @@ Use in CI/CD:
 [source,bash]
 ----
 #!/bin/bash
-if svg_conform check -d docs/images/ -p metanorma-sample -q; then
+if eikogram-svg-conform check -d docs/images/ -p metanorma-sample -q; then
   echo "All SVGs valid"
 else
   echo "SVG validation failed"
@@ -323,10 +323,10 @@ Fix issues with review:
 [source,bash]
 ----
 # 1. Validate and see issues
-$ svg_conform check file.svg -p metanorma-sample
+$ eikogram-svg-conform check file.svg -p metanorma-sample
 
 # 2. Apply fixes to new file
-$ svg_conform check file.svg -p metanorma-sample --fix --fix-output=file-fixed.svg
+$ eikogram-svg-conform check file.svg -p metanorma-sample --fix --fix-output=file-fixed.svg
 
 # 3. Review the fixed file
 $ diff file.svg file-fixed.svg
@@ -345,15 +345,15 @@ Fix all non-conforming files in a directory:
 $ cp -r images/ images-backup/
 
 # 2. Generate pre-fix report
-$ svg_conform check -d images/ -p metanorma-sample \
+$ eikogram-svg-conform check -d images/ -p metanorma-sample \
   --report-format=json --report-output=before.json
 
 # 3. Apply fixes to new directory
-$ svg_conform check -d images/ -p metanorma-sample \
+$ eikogram-svg-conform check -d images/ -p metanorma-sample \
   --fix --output-dir=images-fixed/ --manifest=manifest.json
 
 # 4. Verify fixes
-$ svg_conform check -d images-fixed/ -p metanorma-sample -q
+$ eikogram-svg-conform check -d images-fixed/ -p metanorma-sample -q
 
 # 5. If satisfied, replace originals
 $ rm -rf images/
@@ -370,10 +370,10 @@ Fix files in place (destructive):
 $ cp -r images/ images-backup/
 
 # Fix all files in place
-$ svg_conform check -d images/ -p metanorma-sample --fix --in-place --force
+$ eikogram-svg-conform check -d images/ -p metanorma-sample --fix --in-place --force
 
 # Verify
-$ svg_conform check -d images/ -p metanorma-sample -q
+$ eikogram-svg-conform check -d images/ -p metanorma-sample -q
 ----
 
 ==== Workflow 5: Selective remediation
@@ -383,12 +383,12 @@ Fix only specific files:
 [source,bash]
 ----
 # Find invalid files
-$ svg_conform check -d images/ -p metanorma-sample -q > results.txt
+$ eikogram-svg-conform check -d images/ -p metanorma-sample -q > results.txt
 
 # Manually identify problematic files
 # Then fix them individually
-$ svg_conform check images/problematic1.svg -p metanorma-sample -f
-$ svg_conform check images/problematic2.svg -p metanorma-sample -f
+$ eikogram-svg-conform check images/problematic1.svg -p metanorma-sample -f
+$ eikogram-svg-conform check images/problematic2.svg -p metanorma-sample -f
 ----
 
 === Exit codes
@@ -403,7 +403,7 @@ Use exit codes in scripts:
 
 [source,bash]
 ----
-if svg_conform check file.svg -p metanorma-sample; then
+if eikogram-svg-conform check file.svg -p metanorma-sample; then
   echo "Valid!"
 else
   echo "Invalid - see errors above"
@@ -420,7 +420,7 @@ and infos all appear; see xref:diagnostics.adoc[Diagnostics].
 
 [source,text]
 ----
-svg_conform 0.2.4, profile metanorma
+eikogram-svg-conform 0.2.4, profile metanorma
 INVALID: 1 error, 0 warnings, 1 info
 
 error  viewbox_required  (viewbox_violation)
@@ -442,7 +442,7 @@ xref:diagnostics.adoc[Diagnostics]). No timestamp is emitted by the CLI.
 ----
 {
   "schema_version": 1,
-  "producer": { "name": "svg_conform", "version": "0.2.4" },
+  "producer": { "name": "eikogram-svg-conform", "version": "0.2.4" },
   "profile": { "id": "metanorma-sample", "citations": [] },
   "valid": false,
   "summary": { "errors": 1, "warnings": 0, "infos": 1 },
@@ -483,7 +483,7 @@ List available validation profiles with their descriptions.
 
 [source,bash]
 ----
-$ svg_conform profiles
+$ eikogram-svg-conform profiles
 ----
 
 Output:
@@ -509,7 +509,7 @@ Show detailed information about profiles:
 
 [source,bash]
 ----
-$ svg_conform profiles --verbose
+$ eikogram-svg-conform profiles --verbose
 ----
 
 Output includes:
@@ -552,8 +552,8 @@ Display version information:
 
 [source,bash]
 ----
-$ svg_conform version
-SvgConform 0.2.0
+$ eikogram-svg-conform version
+Eikogram::SvgConform 0.2.0
 ----
 
 == Troubleshooting
@@ -575,7 +575,7 @@ $ ls -la images/
 $ find images/ -name "*.svg"
 
 # Use absolute path
-$ svg_conform check --directory=/absolute/path/to/images/
+$ eikogram-svg-conform check --directory=/absolute/path/to/images/
 ----
 
 ==== "Output directory required"
@@ -587,7 +587,7 @@ $ svg_conform check --directory=/absolute/path/to/images/
 [source,bash]
 ----
 # Specify output directory
-$ svg_conform check *.svg -p metanorma-sample --fix --output-dir=fixed/
+$ eikogram-svg-conform check *.svg -p metanorma-sample --fix --output-dir=fixed/
 ----
 
 ==== "--in-place requires --force"
@@ -599,7 +599,7 @@ $ svg_conform check *.svg -p metanorma-sample --fix --output-dir=fixed/
 [source,bash]
 ----
 # Add --force flag
-$ svg_conform check -d images/ -p metanorma-sample --fix --in-place --force
+$ eikogram-svg-conform check -d images/ -p metanorma-sample --fix --in-place --force
 ----
 
 ==== "Profile not found"
@@ -611,10 +611,10 @@ $ svg_conform check -d images/ -p metanorma-sample --fix --in-place --force
 [source,bash]
 ----
 # List available profiles
-$ svg_conform profiles
+$ eikogram-svg-conform profiles
 
 # Use correct profile name
-$ svg_conform check file.svg -p metanorma-sample
+$ eikogram-svg-conform check file.svg -p metanorma-sample
 ----
 
 ==== Exit code 1 with valid files
@@ -636,16 +636,16 @@ For directories with many files:
 [source,bash]
 ----
 # Use quiet mode
-$ svg_conform check -d large-dir/ -p metanorma-sample -q
+$ eikogram-svg-conform check -d large-dir/ -p metanorma-sample -q
 
 # Process in batches
 $ find images/ -name "*.svg" -print0 | \
-  xargs -0 -n 50 svg_conform check -p metanorma-sample
+  xargs -0 -n 50 eikogram-svg-conform check -p metanorma-sample
 ----
 
 ==== Large SVG files
 
-SvgConform uses SAX parsing for memory safety:
+Eikogram::SvgConform uses SAX parsing for memory safety:
 
 * No file size limits
 * Constant memory usage
@@ -658,11 +658,11 @@ Display command help:
 [source,bash]
 ----
 # General help
-$ svg_conform help
+$ eikogram-svg-conform help
 
 # Command-specific help
-$ svg_conform help check
-$ svg_conform help profiles
+$ eikogram-svg-conform help check
+$ eikogram-svg-conform help profiles
 ----
 
 == Advanced usage
@@ -696,9 +696,9 @@ Use the custom profile:
 [source,bash]
 ----
 # Not yet supported via CLI - use Ruby API
-$ ruby -e "require 'svg_conform'; \
-  profile = SvgConform::Profile.load_from_file('my-profile.yml'); \
-  validator = SvgConform::Validator.new; \
+$ ruby -e "require 'eikogram/svg_conform'; \
+  profile = Eikogram::SvgConform::Profile.load_from_file('my-profile.yml'); \
+  validator = Eikogram::SvgConform::Validator.new; \
   result = validator.validate_file('file.svg', profile: profile); \
   puts result.valid?"
 ----
@@ -718,7 +718,7 @@ changed_svgs=$(git diff --cached --name-only --diff-filter=ACM | grep '\.svg$')
 
 if [ -n "$changed_svgs" ]; then
   echo "Validating SVG files..."
-  echo "$changed_svgs" | xargs svg_conform check -p metanorma-sample -q
+  echo "$changed_svgs" | xargs eikogram-svg-conform check -p metanorma-sample -q
   if [ $? -ne 0 ]; then
     echo "SVG validation failed. Commit aborted."
     exit 1
@@ -743,8 +743,8 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.0
-      - run: gem install svg_conform
-      - run: svg_conform check -d docs/images/ -p metanorma-sample --quiet
+      - run: gem install eikogram-svg-conform
+      - run: eikogram-svg-conform check -d docs/images/ -p metanorma-sample --quiet
 ----
 
 ==== Makefile integration
@@ -756,10 +756,10 @@ jobs:
 .PHONY: validate-svg fix-svg
 
 validate-svg:
-	svg_conform check -d images/ -p metanorma-sample --quiet
+	eikogram-svg-conform check -d images/ -p metanorma-sample --quiet
 
 fix-svg:
-	svg_conform check -d images/ -p metanorma-sample \
+	eikogram-svg-conform check -d images/ -p metanorma-sample \
 		--fix --output-dir=images-fixed/ \
 		--manifest=manifest.json
 	@echo "Review images-fixed/ before replacing images/"
@@ -831,6 +831,6 @@ PROFILES COMMAND:
 
 == Conclusion
 
-The `svg_conform` CLI provides powerful tools for SVG validation and remediation. For more advanced usage, see the link:api_reference.adoc[Ruby API Reference].
+The `eikogram-svg-conform` CLI provides powerful tools for SVG validation and remediation. For more advanced usage, see the link:api_reference.adoc[Ruby API Reference].
 
-For issues or questions, visit: https://github.com/metanorma/svg_conform
+For issues or questions, visit: https://github.com/eikogram/eikogram-svg-conform

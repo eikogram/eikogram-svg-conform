@@ -12,7 +12,7 @@
 # SupportedStylesAlignWith: either, start_of_block, start_of_line
 Layout/BlockAlignment:
   Exclude:
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
 
 # Offense count: 667
 # This cop supports safe autocorrection (--autocorrect).
@@ -26,39 +26,39 @@ Layout/LineLength:
 # Configuration parameters: AllowInHeredoc.
 Layout/TrailingWhitespace:
   Exclude:
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
 
 # Offense count: 3
 # Configuration parameters: AllowedMethods.
 # AllowedMethods: enums
 Lint/ConstantDefinitionInBlock:
   Exclude:
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
 
 # Offense count: 22
 # Configuration parameters: IgnoreLiteralBranches, IgnoreConstantBranches, IgnoreDuplicateElseBranch.
 Lint/DuplicateBranch:
   Exclude:
-    - 'lib/svg_conform/errors/validation_issue.rb'
-    - 'lib/svg_conform/profile.rb'
-    - 'lib/svg_conform/references/reference_classifier.rb'
-    - 'lib/svg_conform/remediations/font_embedding_remediation.rb'
-    - 'lib/svg_conform/remediations/image_embedding_remediation.rb'
-    - 'lib/svg_conform/report_comparator.rb'
-    - 'lib/svg_conform/semantic_comparator.rb'
-    - 'lib/svg_conform/validation_result.rb'
-    - 'lib/svg_conform/validator.rb'
+    - 'lib/eikogram/svg_conform/errors/validation_issue.rb'
+    - 'lib/eikogram/svg_conform/profile.rb'
+    - 'lib/eikogram/svg_conform/references/reference_classifier.rb'
+    - 'lib/eikogram/svg_conform/remediations/font_embedding_remediation.rb'
+    - 'lib/eikogram/svg_conform/remediations/image_embedding_remediation.rb'
+    - 'lib/eikogram/svg_conform/report_comparator.rb'
+    - 'lib/eikogram/svg_conform/semantic_comparator.rb'
+    - 'lib/eikogram/svg_conform/validation_result.rb'
+    - 'lib/eikogram/svg_conform/validator.rb'
 
 # Offense count: 2
 Lint/DuplicateCaseCondition:
   Exclude:
-    - 'lib/svg_conform/semantic_comparator.rb'
+    - 'lib/eikogram/svg_conform/semantic_comparator.rb'
 
 # Offense count: 2
 Lint/DuplicateMethods:
   Exclude:
-    - 'lib/svg_conform/sax_validation_handler.rb'
-    - 'spec/svg_conform/validation_context_spec.rb'
+    - 'lib/eikogram/svg_conform/sax_validation_handler.rb'
+    - 'spec/eikogram/svg_conform/validation_context_spec.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -70,15 +70,15 @@ Lint/EmptyConditionalBody:
 # Offense count: 1
 Lint/HashCompareByIdentity:
   Exclude:
-    - 'lib/svg_conform/document_analyzer.rb'
+    - 'lib/eikogram/svg_conform/document_analyzer.rb'
 
 # Offense count: 4
 # Configuration parameters: AllowedParentClasses.
 Lint/MissingSuper:
   Exclude:
-    - 'lib/svg_conform/compatibility/pattern_discovery.rb'
-    - 'lib/svg_conform/compatibility/validity_analysis.rb'
-    - 'lib/svg_conform/sax_validation_handler.rb'
+    - 'lib/eikogram/svg_conform/compatibility/pattern_discovery.rb'
+    - 'lib/eikogram/svg_conform/compatibility/validity_analysis.rb'
+    - 'lib/eikogram/svg_conform/sax_validation_handler.rb'
 
 # Offense count: 160
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
@@ -122,18 +122,18 @@ Metrics/PerceivedComplexity:
 # WaywardPredicates: infinite?, nonzero?
 Naming/PredicateMethod:
   Exclude:
-    - 'lib/svg_conform/compatibility/file_processor.rb'
-    - 'lib/svg_conform/node_helpers.rb'
-    - 'lib/svg_conform/remediations/base_remediation.rb'
-    - 'lib/svg_conform/requirements/style_requirement.rb'
-    - 'lib/svg_conform/semantic_comparator.rb'
+    - 'lib/eikogram/svg_conform/compatibility/file_processor.rb'
+    - 'lib/eikogram/svg_conform/node_helpers.rb'
+    - 'lib/eikogram/svg_conform/remediations/base_remediation.rb'
+    - 'lib/eikogram/svg_conform/requirements/style_requirement.rb'
+    - 'lib/eikogram/svg_conform/semantic_comparator.rb'
 
 # Offense count: 2
 # Configuration parameters: MinSize.
 Performance/CollectionLiteralInLoop:
   Exclude:
-    - 'lib/svg_conform/batch_report.rb'
-    - 'lib/svg_conform/compatibility/pattern_discovery.rb'
+    - 'lib/eikogram/svg_conform/batch_report.rb'
+    - 'lib/eikogram/svg_conform/compatibility/pattern_discovery.rb'
 
 # Offense count: 9
 # Configuration parameters: IgnoredMetadata.
@@ -144,14 +144,14 @@ RSpec/DescribeClass:
     - '**/spec/routing/**/*'
     - '**/spec/system/**/*'
     - '**/spec/views/**/*'
-    - 'spec/svg_conform/profiles/base_profile_spec.rb'
-    - 'spec/svg_conform/profiles/lucid_fix_profile_spec.rb'
-    - 'spec/svg_conform/profiles/lucid_profile_spec.rb'
-    - 'spec/svg_conform/profiles/metanorma_profile_spec.rb'
-    - 'spec/svg_conform/profiles/no_external_css_profile_spec.rb'
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_with_rdf_profile_spec.rb'
-    - 'spec/svg_conform/references/integration_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/base_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/lucid_fix_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/lucid_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/metanorma_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/no_external_css_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_with_rdf_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/references/integration_spec.rb'
     - 'spec/svgcheck_compatibility_spec.rb'
 
 # Offense count: 157
@@ -162,7 +162,7 @@ RSpec/ExampleLength:
 # Offense count: 3
 RSpec/LeakyConstantDeclaration:
   Exclude:
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
 
 # Offense count: 1
 RSpec/LeakyLocalVariable:
@@ -178,7 +178,7 @@ RSpec/MessageSpies:
 # Offense count: 1
 RSpec/MultipleDescribes:
   Exclude:
-    - 'spec/svg_conform/batch_report_spec.rb'
+    - 'spec/eikogram/svg_conform/batch_report_spec.rb'
 
 # Offense count: 126
 RSpec/MultipleExpectations:
@@ -188,15 +188,15 @@ RSpec/MultipleExpectations:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 RSpec/Output:
   Exclude:
-    - 'spec/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
-    - 'spec/svg_conform/remediations/color_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/font_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/invalid_id_references_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/namespace_attribute_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/namespace_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/no_external_css_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/style_promotion_remediation_spec.rb'
-    - 'spec/svg_conform/remediations/viewbox_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/profiles/svg_1_2_rfc_profile_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/color_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/font_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/invalid_id_references_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/namespace_attribute_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/namespace_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/no_external_css_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/style_promotion_remediation_spec.rb'
+    - 'spec/eikogram/svg_conform/remediations/viewbox_remediation_spec.rb'
 
 # Offense count: 1
 Rake/MethodDefinitionInTask:
@@ -207,7 +207,7 @@ Rake/MethodDefinitionInTask:
 # This cop supports safe autocorrection (--autocorrect).
 Style/ComparableClamp:
   Exclude:
-    - 'lib/svg_conform/css_color.rb'
+    - 'lib/eikogram/svg_conform/css_color.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
@@ -215,8 +215,8 @@ Style/ComparableClamp:
 # SupportedStyles: empty, nil, both
 Style/EmptyElse:
   Exclude:
-    - 'lib/svg_conform/remediations/namespace_remediation.rb'
-    - 'lib/svg_conform/requirements/style_requirement.rb'
+    - 'lib/eikogram/svg_conform/remediations/namespace_remediation.rb'
+    - 'lib/eikogram/svg_conform/requirements/style_requirement.rb'
 
 # Offense count: 13
 # This cop supports safe autocorrection (--autocorrect).
@@ -229,25 +229,25 @@ Style/FormatStringToken:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/HashSlice:
   Exclude:
-    - 'spec/svg_conform_spec.rb'
+    - 'spec/eikogram/svg_conform_spec.rb'
 
 # Offense count: 1
 # Configuration parameters: AllowedClasses.
 Style/OneClassPerFile:
   Exclude:
-    - 'lib/svg_conform/compatibility/report_formatter.rb'
+    - 'lib/eikogram/svg_conform/compatibility/report_formatter.rb'
 
 # Offense count: 1
 Style/OpenStructUse:
   Exclude:
-    - 'lib/svg_conform/validator.rb'
+    - 'lib/eikogram/svg_conform/validator.rb'
 
 # Offense count: 4
 # Configuration parameters: AllowedMethods.
 # AllowedMethods: respond_to_missing?
 Style/OptionalBooleanParameter:
   Exclude:
-    - 'lib/svg_conform/semantic_comparator.rb'
+    - 'lib/eikogram/svg_conform/semantic_comparator.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -255,4 +255,4 @@ Style/OptionalBooleanParameter:
 # AllowedMethods: infinite?, nonzero?
 Style/RedundantCondition:
   Exclude:
-    - 'lib/svg_conform/external_checkers/svgcheck/parser.rb'
+    - 'lib/eikogram/svg_conform/external_checkers/svgcheck/parser.rb'

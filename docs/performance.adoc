@@ -1,6 +1,6 @@
 = Performance Optimization Guide
 
-This guide documents the performance optimization patterns used in svg_conform.
+This guide documents the performance optimization patterns used in eikogram-svg-conform.
 
 == Goals
 
@@ -210,7 +210,7 @@ ruby benchmark/performance_comparison.rb
 
 === SAX vs DOM Validation
 
-svg_conform uses SAX validation by default for better performance:
+eikogram-svg-conform uses SAX validation by default for better performance:
 
 * *SAX mode*: Constant memory, streaming parser, handles large files
 * *DOM mode*: Loads full document, uses more memory, slower for large files

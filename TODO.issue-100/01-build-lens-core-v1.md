@@ -8,7 +8,7 @@ Repository: `claricle/lens_core` (new)
 
 Create the independent, zero-runtime-dependency gem that owns the shared
 diagnostics wire format and all of its renderers. It must be useful without
-loading svg_conform or any document-format implementation.
+loading eikogram-svg-conform or any document-format implementation.
 
 ## Contract
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/svg_conform"
+require_relative "../lib/eikogram/svg_conform"
 
 # Demo script showing the new requirements and remediations system
 class RequirementsDemo
   def run
-    puts "=== SvgConform Requirements & Remediations Demo ==="
+    puts "=== Eikogram::SvgConform Requirements & Remediations Demo ==="
     puts
 
     # Demo 1: Load profile from YAML
@@ -30,7 +30,7 @@ class RequirementsDemo
 
     begin
       # Load IETF profile from YAML
-      svg_1_2_rfc_profile = SvgConform::Profiles.get(:svg_1_2_rfc)
+      svg_1_2_rfc_profile = Eikogram::SvgConform::Profiles.get(:svg_1_2_rfc)
       puts "✓ Loaded IETF profile: #{svg_1_2_rfc_profile.name}"
       puts "  Description: #{svg_1_2_rfc_profile.description}"
       puts "  Requirements: #{svg_1_2_rfc_profile.requirement_count}"
@@ -38,7 +38,7 @@ class RequirementsDemo
       puts
 
       # Load Lucid fix profile
-      lucid_profile = SvgConform::Profiles.get(:lucid_fix)
+      lucid_profile = Eikogram::SvgConform::Profiles.get(:lucid_fix)
       puts "✓ Loaded Lucid Fix profile: #{lucid_profile.name}"
       puts "  Description: #{lucid_profile.description}"
       puts "  Requirements: #{lucid_profile.requirement_count}"
@@ -46,7 +46,7 @@ class RequirementsDemo
       puts
 
       # List available profiles
-      available = SvgConform::Profiles.available_profiles
+      available = Eikogram::SvgConform::Profiles.available_profiles
       puts "Available profiles: #{available.join(', ')}"
       puts
     rescue StandardError => e
@@ -77,16 +77,16 @@ class RequirementsDemo
     puts
 
     # Create a simple profile with requirements
-    profile = SvgConform::Profile.new(:test_requirements,
-                                      "Test Requirements Profile")
+    profile = Eikogram::SvgConform::Profile.new(:test_requirements,
+                                                "Test Requirements Profile")
 
     begin
       # Add invalid ID references requirement
-      requirement = SvgConform::Requirements::InvalidIdReferencesRequirement.new
+      requirement = Eikogram::SvgConform::Requirements::InvalidIdReferencesRequirement.new
       profile.add_requirement(requirement)
 
       # Validate
-      document = SvgConform::Document.new(invalid_svg)
+      document = Eikogram::SvgConform::Document.new(invalid_svg)
       result = profile.validate(document)
 
       puts "Validation Results:"
@@ -133,19 +133,19 @@ class RequirementsDemo
 
     begin
       # Create profile with requirements and remediations
-      profile = SvgConform::Profile.new(:test_remediations,
-                                        "Test Remediations Profile")
+      profile = Eikogram::SvgConform::Profile.new(:test_remediations,
+                                                  "Test Remediations Profile")
 
       # Add requirement
-      requirement = SvgConform::Requirements::InvalidIdReferencesRequirement.new
+      requirement = Eikogram::SvgConform::Requirements::InvalidIdReferencesRequirement.new
       profile.add_requirement(requirement)
 
       # Add remediation
-      remediation = SvgConform::Remediations::InvalidIdReferencesRemediation.new
+      remediation = Eikogram::SvgConform::Remediations::InvalidIdReferencesRemediation.new
       profile.add_remediation(remediation)
 
       # Validate first
-      document = SvgConform::Document.new(problematic_svg)
+      document = Eikogram::SvgConform::Document.new(problematic_svg)
       result = profile.validate(document)
 
       puts "Validation found #{result.error_count} errors"
@@ -159,7 +159,7 @@ class RequirementsDemo
         puts
 
         # Apply remediations
-        engine = SvgConform::RemediationEngine.new(profile)
+        engine = Eikogram::SvgConform::RemediationEngine.new(profile)
         remediation_results = engine.apply_remediations(document, result)
 
         puts "Applied #{remediation_results.size} remediations"
@@ -204,17 +204,17 @@ class RequirementsDemo
 
     begin
       # Load the Lucid fix profile
-      profile = SvgConform::Profiles.get(:lucid_fix)
+      profile = Eikogram::SvgConform::Profiles.get(:lucid_fix)
 
       # Process the SVG
-      document = SvgConform::Document.new(lucid_svg)
+      document = Eikogram::SvgConform::Document.new(lucid_svg)
       result = profile.validate(document)
 
       puts "Found #{result.error_count} invalid use elements"
 
       if result.errors.any?
         # Apply the Lucid fix
-        engine = SvgConform::RemediationEngine.new(profile)
+        engine = Eikogram::SvgConform::RemediationEngine.new(profile)
         engine.apply_remediations(document, result)
 
         puts "Applied Lucid fix remediations"

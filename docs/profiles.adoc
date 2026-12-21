@@ -17,7 +17,7 @@ Each profile consists of:
 
 == Available profiles
 
-SvgConform includes built-in profiles, each designed for different use cases and compliance standards.
+Eikogram::SvgConform includes built-in profiles, each designed for different use cases and compliance standards.
 
 [[svg-1-1-full-static-profile]]
 === SVG 1.1 Full static profile (`:svg_1_1_full_static`)
@@ -47,13 +47,13 @@ SvgConform includes built-in profiles, each designed for different use cases and
 
 [source,shell]
 ----
-svg_conform check drawing.svg --profile svg_1_1_full_static --format json
+eikogram-svg-conform check drawing.svg --profile svg_1_1_full_static --format json
 ----
 
 **Behavior notes**:
 
 * Validation is offline: the DTD is resolved from the gem, and any external entity declaration is an error. No file is read and no network request is made.
-* DOM and SAX validation give the same result for the same input. A malformed document cannot be loaded as a DOM, so DOM mode raises `SvgConform::ParseError` where SAX reports `svg11.document.xml`.
+* DOM and SAX validation give the same result for the same input. A malformed document cannot be loaded as a DOM, so DOM mode raises `Eikogram::SvgConform::ParseError` where SAX reports `svg11.document.xml`.
 * Declaration, doctype and processing-instruction checks need the original text. A document validated from an already-parsed node (re-serialized source) is reported under `svg11.document.xml` because those claims cannot be proved.
 
 **Non-goals**: SVG Tiny or Basic, rendering or browser behavior, CSS property and value semantics, external style sheets referenced by `xml-stylesheet`, and remediation (the profile has none).
@@ -242,7 +242,7 @@ The profile is opt-in. No existing profile and no default selection changes.
 |`svg2.secure_static.external_reference` |Rejects references that need another document, a local file or the network.
 |===
 
-The first three IDs configure the shared `ProcessingFeaturesRequirement`; the fourth is `ExternalReferencesRequirement`, which classifies every reference with `SvgConform::References::ReferenceClassifier`.
+The first three IDs configure the shared `ProcessingFeaturesRequirement`; the fourth is `ExternalReferencesRequirement`, which classifies every reference with `Eikogram::SvgConform::References::ReferenceClassifier`.
 
 **Accepted references**:
 
@@ -265,7 +265,7 @@ Inspected locations: `href` and `xlink:href`; `fill`, `stroke`, `filter`, `clip-
 **Example**:
 [source,sh]
 ----
-svg_conform check drawing.svg --profile svg_2_secure_static
+eikogram-svg-conform check drawing.svg --profile svg_2_secure_static
 ----
 
 [[no-external-css-profile]]
@@ -408,7 +408,7 @@ These are allowed via the `GLOBAL_PROPERTIES` constant in `AllowedElementsRequir
 * **Compositing**: Build complex graphics from multiple source images with masking
 * **Layer gaps**: Create precise gaps between elements using clipping paths
 
-This support was added in response to issue #80 (https://github.com/claricle/svg_conform/issues/80)
+This support was added in response to issue #80 (https://github.com/eikogram/eikogram-svg-conform/issues/80)
 to address real-world technical documentation workflows.
 
 **Requirements**:
@@ -622,31 +622,31 @@ Profiles can be loaded in several ways:
 [source,ruby]
 ----
 # Load built-in profile by symbol
-profile = SvgConform::Profile.load(:svg_1_2_rfc)
+profile = Eikogram::SvgConform::Profile.load(:svg_1_2_rfc)
 
 # Load built-in profile by string
-profile = SvgConform::Profile.load("base")
+profile = Eikogram::SvgConform::Profile.load("base")
 ----
 
 **From file**:
 [source,ruby]
 ----
 # Load custom profile from YAML file
-profile = SvgConform::Profile.load_from_file('config/profiles/my_profile.yml')
+profile = Eikogram::SvgConform::Profile.load_from_file('config/profiles/my_profile.yml')
 ----
 
 **Programmatically**:
 [source,ruby]
 ----
 # Create profile programmatically
-profile = SvgConform::Profile.new(
+profile = Eikogram::SvgConform::Profile.new(
   name: "Custom Profile",
   description: "Created programmatically",
   requirements: [
-    SvgConform::Requirements::NamespaceRequirement.new(id: "namespace", description: "SVG namespace")
+    Eikogram::SvgConform::Requirements::NamespaceRequirement.new(id: "namespace", description: "SVG namespace")
   ],
   remediations: [
-    SvgConform::Remediations::NamespaceRemediation.new(id: "fix_namespace", targets: ["namespace"])
+    Eikogram::SvgConform::Remediations::NamespaceRemediation.new(id: "fix_namespace", targets: ["namespace"])
   ]
 )
 ----
@@ -706,7 +706,7 @@ Other profiles have no coverage demonstrated for that change.
 The samples distinguish the forms actually checked, such as a presentation attribute versus an inline CSS declaration.
 
 DOM API and rendering items are out of scope for every shipped profile.
-SvgConform validates static markup with SAX and does not run scripts, a browser DOM or a renderer.
+Eikogram::SvgConform validates static markup with SAX and does not run scripts, a browser DOM or a renderer.
 The rendering category also records changes to processing rules and to how the specification organizes those rules.
 
 === K.2.1. Across the whole document

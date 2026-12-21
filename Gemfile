@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-# Specify your gem's dependencies in svg_conform.gemspec
+# Specify your gem's dependencies in eikogram-svg-conform.gemspec
 gemspec
 
 gem "canon", "~>0.1.10"

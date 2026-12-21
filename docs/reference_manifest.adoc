@@ -12,7 +12,7 @@ The Reference Manifest provides a comprehensive view of all IDs and references i
 
 References are classified by validation scope:
 
-* **Internal References**: Can be validated by svg_conform (e.g., `#element-id`)
+* **Internal References**: Can be validated by eikogram-svg-conform (e.g., `#element-id`)
 * **External References**: Require consumer-level validation (e.g., URLs, URNs)
 
 .Reference Type Hierarchy
@@ -40,9 +40,9 @@ The manifest provides complete context:
 
 [source,ruby]
 ----
-require 'svg_conform'
+require 'eikogram/svg_conform'
 
-validator = SvgConform::Validator.new(profile: 'metanorma-sample')
+validator = Eikogram::SvgConform::Validator.new(profile: 'metanorma-sample')
 result = validator.validate(svg_content)
 
 # Access the reference manifest
@@ -97,7 +97,7 @@ end
 ----
 # Validate URN references in consumer context
 manifest.external_references
-  .select { |ref| ref.is_a?(SvgConform::References::UrnReference) }
+  .select { |ref| ref.is_a?(Eikogram::SvgConform::References::UrnReference) }
   .each do |urn_ref|
     namespace = urn_ref.namespace
 
@@ -109,7 +109,7 @@ manifest.external_references
 
 # Validate external URLs
 manifest.external_references
-  .select { |ref| ref.is_a?(SvgConform::References::ExternalUrlReference) }
+  .select { |ref| ref.is_a?(Eikogram::SvgConform::References::ExternalUrlReference) }
   .each do |url_ref|
     unless url_accessible?(url_ref.value)
       puts "Warning: URL may be inaccessible: #{url_ref.value}"
@@ -185,7 +185,7 @@ manifest_hash = result.export_manifest(format: :hash)
 
 Internal SVG element references (e.g., `#element-id`).
 
-**Validation Scope**: Internal - validated by svg_conform
+**Validation Scope**: Internal - validated by eikogram-svg-conform
 
 **Methods**:
 
@@ -209,7 +209,7 @@ HTTP/HTTPS URL references.
 
 [source,ruby]
 ----
-ref = manifest.external_references.find { |r| r.is_a?(SvgConform::References::ExternalUrlReference) }
+ref = manifest.external_references.find { |r| r.is_a?(Eikogram::SvgConform::References::ExternalUrlReference) }
 puts ref.protocol  # => "https"
 ----
 
@@ -225,7 +225,7 @@ URN (Uniform Resource Name) references (e.g., `urn:ietf:rfc:7996`).
 
 [source,ruby]
 ----
-ref = manifest.external_references.find { |r| r.is_a?(SvgConform::References::UrnReference) }
+ref = manifest.external_references.find { |r| r.is_a?(Eikogram::SvgConform::References::UrnReference) }
 puts ref.namespace  # => "ietf"
 ----
 
@@ -243,7 +243,7 @@ Relative path references (e.g., `./other.svg`, `/absolute/path.svg`).
 
 [source,ruby]
 ----
-ref = SvgConform::References::RelativePathReference.new(
+ref = Eikogram::SvgConform::References::RelativePathReference.new(
   value: "./other.svg#element"
 )
 puts ref.has_fragment?       # => true
@@ -255,7 +255,7 @@ puts ref.fragment_component  # => "element"
 
 Data URI references (e.g., `data:image/png;base64,iVBORw0KGgo=`).
 
-**Validation Scope**: Internal - validated by svg_conform
+**Validation Scope**: Internal - validated by eikogram-svg-conform
 
 **Methods**:
 
@@ -263,7 +263,7 @@ Data URI references (e.g., `data:image/png;base64,iVBORw0KGgo=`).
 
 [source,ruby]
 ----
-ref = manifest.internal_references.find { |r| r.is_a?(SvgConform::References::DataUriReference) }
+ref = manifest.internal_references.find { |r| r.is_a?(Eikogram::SvgConform::References::DataUriReference) }
 puts ref.media_type  # => "image/png"
 ----
 
@@ -304,7 +304,7 @@ external_refs = result.external_references
 # Validate each reference type in Metanorma's context
 external_refs.each do |ref|
   case ref
-  when SvgConform::References::UrnReference
+  when Eikogram::SvgConform::References::UrnReference
     # Validate URN resolves in Metanorma's registry
     unless metanorma_urn_registry.resolve(ref.value)
       metanorma_reporter.error(
@@ -313,7 +313,7 @@ external_refs.each do |ref|
       )
     end
 
-  when SvgConform::References::ExternalUrlReference
+  when Eikogram::SvgConform::References::ExternalUrlReference
     # Optionally verify URL accessibility
     if metanorma_config.verify_urls?
       unless url_checker.accessible?(ref.value)
@@ -324,7 +324,7 @@ external_refs.each do |ref|
       end
     end
 
-  when SvgConform::References::RelativePathReference
+  when Eikogram::SvgConform::References::RelativePathReference
     # Resolve relative path and verify file exists
     resolved_path = resolve_relative_to_document(ref.value)
     unless File.exist?(resolved_path)
@@ -353,7 +353,7 @@ Consumers decide validation rules for external references based on their own con
 
 === Non-Breaking
 
-Existing svg_conform validation unchanged; external references reported but not errored.
+Existing eikogram-svg-conform validation unchanged; external references reported but not errored.
 
 === Type-Safe
 
