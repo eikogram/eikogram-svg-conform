@@ -1,10 +1,10 @@
-= SvgConform Diagnostics
+= Eikogram::SvgConform Diagnostics
 :toc: left
 :source-highlighter: rouge
 
 == Purpose
 
-SvgConform reports one validation result as one
+Eikogram::SvgConform reports one validation result as one
 https://github.com/claricle/lens_core[LensCore] diagnostics report (schema
 version 1). JSON, YAML and human output all render from that report.
 
@@ -12,7 +12,7 @@ version 1). JSON, YAML and human output all render from that report.
 
 [source,ruby]
 ----
-result = SvgConform::Validator.new.validate_file("a.svg", profile: :svg_1_2_rfc)
+result = Eikogram::SvgConform::Validator.new.validate_file("a.svg", profile: :svg_1_2_rfc)
 
 report = result.to_lens_core_report                       # LensCore::Report
 report = result.to_lens_core_report(timestamp: Time.now)  # timestamp only if given
@@ -22,14 +22,14 @@ LensCore::Renderers::Yaml.render(report)
 LensCore::Renderers::Human.render(report)
 ----
 
-`SvgConform::Diagnostics::LensCoreAdapter.call(result, filename: nil,
+`Eikogram::SvgConform::Diagnostics::LensCoreAdapter.call(result, filename: nil,
 timestamp: nil)` is the single entry point behind these.
 
 == Mapping
 
 [cols="2,1,3"]
 |===
-| svg_conform source | Severity | Kind
+| eikogram-svg-conform source | Severity | Kind
 
 | `errors` | `error` | the issue's violation type, else `validation`
 | `validity_errors` | `error` | `validity`
@@ -48,7 +48,7 @@ Each diagnostic carries `location` (XML line, column and element path when
 known), `remediation` (the suggested action when remediable) and `context`
 (`element`, remediation flags, and the issue `data`). Issue data must be
 JSON-safe; symbols become strings, and any other object raises
-`SvgConform::Diagnostics::UnsupportedContextError`.
+`Eikogram::SvgConform::Diagnostics::UnsupportedContextError`.
 
 == Shared findings and loss ledgers
 
@@ -56,7 +56,7 @@ Validation findings and converter loss ledgers use the same LensCore v1 report.
 
 [cols="2,3",options="header"]
 |===
-| SvgConform source | LensCore v1 member
+| Eikogram::SvgConform source | LensCore v1 member
 | LensCore schema version | `schema_version`
 | Gem name and version | `producer.name`, `producer.version`
 | Profile name and specification citation | `profile.id`, `profile.citations`
@@ -73,7 +73,7 @@ Validation findings and converter loss ledgers use the same LensCore v1 report.
 
 See the https://github.com/claricle/lens_core/blob/c975ec0dfff655d8620b6be7c6901c42ecd13058/docs/diagnostics-v1.adoc#findings-ledgers[LensCore ledger contract]
 for the optional report `conversion` (source and target formats) and diagnostic
-`disposition` (dropped, approximated, substituted, or preserved). SvgConform
+`disposition` (dropped, approximated, substituted, or preserved). Eikogram::SvgConform
 omits both keys because SVG validation supplies no format conversion or
 conversion outcome. SVG remediation with `fix: true` also leaves them absent.
 
@@ -96,5 +96,5 @@ For one transition the previous surfaces remain callable:
   YAML shape. `use_svgcheck_mapping:` and `from_svgcheck_result` keep their
   signatures; svgcheck filtering happens after canonical construction and
   never mutates the report.
-* `svg_conform check --format table|json|yaml` renders through LensCore;
+* `eikogram-svg-conform check --format table|json|yaml` renders through LensCore;
   `table` is an alias for the human renderer.

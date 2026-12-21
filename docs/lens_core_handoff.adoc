@@ -18,8 +18,8 @@ Nothing here is tagged, released or published.
 | Schema version | `1` (`LensCore::SCHEMA_VERSION`)
 | Golden manifest | `spec/fixtures/v1/golden/manifest.yml`
 | Contract commit used to render the goldens | `98c21c82bc97e3c8c4038048acdcec4a177c5f7c` (schema and `lib/` are identical at the freeze commit)
-| svg_conform producer commit named by the manifest | `5bf0f80af2a80bb5fd9f8a68cc95e470ae43e5d0`
-| svg_conform pin | `Gemfile` and `Gemfile.lock` resolve LensCore to the freeze commit above
+| eikogram-svg-conform producer commit named by the manifest | `5bf0f80af2a80bb5fd9f8a68cc95e470ae43e5d0`
+| eikogram-svg-conform pin | `Gemfile` and `Gemfile.lock` resolve LensCore to the freeze commit above
 |===
 
 == Adopting
@@ -59,14 +59,14 @@ are omitted unless the producer passes one.
 
 == Evidence completed
 
-* Three real svg_conform exports in `spec/fixtures/v1/golden/svg_conform/`:
+* Three real eikogram-svg-conform exports in `spec/fixtures/v1/golden/eikogram-svg-conform/`:
   SVG 1.1 invalid CSS grammar, SVG 2 external reference, and a four-channel
   report (error, validity error, warning, info) built through the public
-  `SvgConform::Diagnostics::LensCoreAdapter`.
+  `Eikogram::SvgConform::Diagnostics::LensCoreAdapter`.
 * Each golden validates against the schema, parses, and renders byte for byte;
   summary counts equal the diagnostics.
 * `spec/fixtures/host_app/` reads the whole golden directory using LensCore
-  alone (no svg_conform, no other lens).
+  alone (no eikogram-svg-conform, no other lens).
 * `script/refresh_svg_goldens PATH_TO_SVG_CONFORM` regenerates the three SVG
   goldens from a checkout at the manifest's producer commit.
 
@@ -74,7 +74,7 @@ are omitted unless the producer passes one.
 
 `spec/fixtures/v1/golden/examples/binary-location.json` is a format-neutral
 contract example of the binary location form. It is not PNG, EMF or PostScript
-implementation evidence; no lens other than svg_conform has adopted LensCore.
+implementation evidence; no lens other than eikogram-svg-conform has adopted LensCore.
 
 == Future work, outside this issue
 

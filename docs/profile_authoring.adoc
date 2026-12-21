@@ -7,7 +7,7 @@ validate a sample with it.
 
 Every example block carries an `id=` attribute. The spec in
 `spec/svg_conform/docs/profile_authoring_spec.rb` extracts each YAML example,
-loads it with `SvgConform::Profile.load_from_file`, validates a sample SVG and
+loads it with `Eikogram::SvgConform::Profile.load_from_file`, validates a sample SVG and
 asserts the outcome stated next to the example. It also runs each Ruby example.
 If an example here stops working, that spec fails.
 
@@ -26,10 +26,10 @@ implements. See <<citations>>.
 `remediations`:: The fixes that apply when a requirement fails.
 
 Each requirement has an `id` (unique inside the profile), a `type` (the class
-name under `SvgConform::Requirements`, such as `ViewboxRequiredRequirement`) and
+name under `Eikogram::SvgConform::Requirements`, such as `ViewboxRequiredRequirement`) and
 a `description`. Other keys are configuration for that class. For example,
 `ColorRestrictionsRequirement` takes `mode` and `allowed_colors`. The class map
-is built from the files in `lib/svg_conform/requirements/`, so an unknown
+is built from the files in `lib/eikogram/svg_conform/requirements/`, so an unknown
 `type` cannot be loaded.
 
 [source,yaml,id=minimal_profile]
@@ -73,7 +73,7 @@ the requirements that read the collected ids).
 
 A remediation's `targets` lists requirement ids. The remediation runs only when
 one of those requirements failed. The `type` is a class name under
-`SvgConform::Remediations` (`ViewboxRemediation`, `NamespaceRemediation`,
+`Eikogram::SvgConform::Remediations` (`ViewboxRemediation`, `NamespaceRemediation`,
 `NoExternalCssRemediation`, and so on). Remediations run in DOM mode, so they
 apply only when fixes are requested; validation itself is always SAX.
 
@@ -117,9 +117,9 @@ Composing it onto `base`:
 
 [source,ruby,id=compose_with_base]
 ----
-base_path = File.join(SvgConform::Profile::PROFILES_DIR, "base.yml")
-composed = SvgConform::Profile.load_from_file(base_path)
-overlay = SvgConform::Profile.load_from_file(overlay_path)
+base_path = File.join(Eikogram::SvgConform::Profile::PROFILES_DIR, "base.yml")
+composed = Eikogram::SvgConform::Profile.load_from_file(base_path)
+overlay = Eikogram::SvgConform::Profile.load_from_file(overlay_path)
 
 overlay.requirements.each do |requirement|
   composed.remove_requirement(requirement.id)
@@ -152,7 +152,7 @@ A citation without a URI is omitted. The label is optional.
 
 [source,ruby,id=read_citations]
 ----
-result = SvgConform::Validator.new.validate(svg_content, profile: profile)
+result = Eikogram::SvgConform::Validator.new.validate(svg_content, profile: profile)
 report = result.to_lens_core_report.to_h
 
 profile_citations = report["profile"]["citations"]
@@ -169,7 +169,7 @@ style, viewBox"}]`. The report needs the optional `lens_core` gem.
 
 [source,ruby,id=load_profile]
 ----
-profile = SvgConform::Profile.load_from_file(profile_path)
+profile = Eikogram::SvgConform::Profile.load_from_file(profile_path)
 profile.name               # => "example-minimal"
 profile.requirement_count  # => 2
 ----
@@ -177,7 +177,7 @@ profile.requirement_count  # => 2
 A profile can live anywhere. A consumer ships its operative profile in its own
 repository and loads it by path; nothing has to be added to the gem's
 `config/profiles/` directory. Pass the loaded object to the validator:
-`SvgConform::Validator.new.validate(svg, profile: profile)`.
+`Eikogram::SvgConform::Validator.new.validate(svg, profile: profile)`.
 
 == Reading the coverage matrix
 
@@ -200,7 +200,7 @@ declare specific names reports `scope: "document"` and empty lists.
 
 [source,ruby,id=validate_sample]
 ----
-result = SvgConform::Validator.new.validate(svg_content, profile: profile)
+result = Eikogram::SvgConform::Validator.new.validate(svg_content, profile: profile)
 result.valid?                                         # => false
 result.errors.map(&:requirement_id).uniq              # => ["viewbox_required", "colors"]
 ----

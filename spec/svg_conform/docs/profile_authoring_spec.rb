@@ -15,7 +15,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
   let(:yaml_examples) { examples.select { |e| e[:lang] == "yaml" } }
   let(:ruby_examples) { examples.select { |e| e[:lang] == "ruby" } }
   let(:tmpdir) { Dir.mktmpdir }
-  let(:validator) { SvgConform::Validator.new }
+  let(:validator) { Eikogram::SvgConform::Validator.new }
 
   after { FileUtils.remove_entry(tmpdir) }
 
@@ -58,7 +58,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
 
   describe "claims about built-in profiles" do # rubocop:disable RSpec/MultipleMemoizedHelpers
     let(:builtin_names) do
-      Dir.glob(File.join(SvgConform::Profile::PROFILES_DIR, "*.yml"))
+      Dir.glob(File.join(Eikogram::SvgConform::Profile::PROFILES_DIR, "*.yml"))
         .map { |path| File.basename(path, ".yml") }
     end
     let(:guide_text) do
@@ -75,8 +75,8 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
       end
 
       claimed.each do |name|
-        profile = SvgConform::Profile.load_from_file(
-          File.join(SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
+        profile = Eikogram::SvgConform::Profile.load_from_file(
+          File.join(Eikogram::SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
         )
         expect(profile.import).not_to be_nil,
                                       "guide says #{name} uses import, but it has none"
@@ -85,8 +85,8 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
 
     it "states that no built-in profile uses import, which is true" do
       users = builtin_names.select do |name|
-        SvgConform::Profile.load_from_file(
-          File.join(SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
+        Eikogram::SvgConform::Profile.load_from_file(
+          File.join(Eikogram::SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
         ).import
       end
 
@@ -104,7 +104,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
   describe "every YAML example" do
     PROFILE_GUIDE_EXAMPLES.select { |e| e[:lang] == "yaml" }.each do |ex|
       it "#{ex[:id]} loads with Profile.load_from_file" do
-        profile = SvgConform::Profile.load_from_file(write_example(ex[:id]))
+        profile = Eikogram::SvgConform::Profile.load_from_file(write_example(ex[:id]))
 
         expect(profile.name).to be_a(String)
         expect(profile.requirements).not_to be_empty
@@ -115,7 +115,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
 
   describe "minimal_profile" do # rubocop:disable RSpec/MultipleMemoizedHelpers
     let(:profile) do
-      SvgConform::Profile.load_from_file(write_example("minimal_profile"))
+      Eikogram::SvgConform::Profile.load_from_file(write_example("minimal_profile"))
     end
 
     it "fails a sample with no viewBox and a red fill" do
@@ -148,7 +148,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
 
   describe "colors_overlay" do # rubocop:disable RSpec/MultipleMemoizedHelpers
     let(:overlay) do
-      SvgConform::Profile.load_from_file(write_example("colors_overlay"))
+      Eikogram::SvgConform::Profile.load_from_file(write_example("colors_overlay"))
     end
 
     it "keeps import as a name without resolving it" do
@@ -181,14 +181,14 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
       run_ruby("compose_with_base",
                overlay_path: write_example("colors_overlay"))
 
-      expect(SvgConform::Profiles.get(:base).requirements.map(&:id))
+      expect(Eikogram::SvgConform::Profiles.get(:base).requirements.map(&:id))
         .to eq(%w[namespace viewbox_required namespace_attributes])
     end
   end
 
   describe "Ruby examples" do # rubocop:disable RSpec/MultipleMemoizedHelpers
     let(:profile_path) { write_example("minimal_profile") }
-    let(:profile) { SvgConform::Profile.load_from_file(profile_path) }
+    let(:profile) { Eikogram::SvgConform::Profile.load_from_file(profile_path) }
 
     it "load_profile loads the profile" do
       b = run_ruby("load_profile", profile_path: profile_path)
@@ -218,7 +218,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
     end
 
     it "read_citations returns the profile and requirement citations" do
-      skip "lens_core is not installed" unless SvgConform.lens_core_available?
+      skip "lens_core is not installed" unless Eikogram::SvgConform.lens_core_available?
 
       b = run_ruby("read_citations", profile: profile,
                                      svg_content: svg(view_box: false))

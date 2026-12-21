@@ -2,7 +2,7 @@
 
 Effort: **8–12 person-days**
 
-Repository: `claricle/svg_conform`
+Repository: `eikogram/eikogram-svg-conform`
 
 Depends on: Card 02
 
@@ -56,22 +56,22 @@ entry points in both modes.
   `data/svg_1_1/manifest.yml` with its W3C source URL, retrieval date, and
   computed SHA-256. Resolution is local-only: external entity or network access
   during validation is an error.
-- Add `SvgConform::Validation::Svg11DocumentConformance` in
-  `lib/svg_conform/validation/svg_1_1_document_conformance.rb` and expose it
+- Add `Eikogram::SvgConform::Validation::Svg11DocumentConformance` in
+  `lib/eikogram/svg_conform/validation/svg_1_1_document_conformance.rb` and expose it
   through `Svg11DocumentRequirement`. Implement the Appendix G.2 transform in
   an isolated helper and validate the transformed copy; never rewrite the
   caller's document.
 - Add a focused CSS 2 core tokenizer/parser at
-  `lib/svg_conform/validation/css2_core_grammar.rb` and reuse it for style
+  `lib/eikogram/svg_conform/validation/css2_core_grammar.rb` and reuse it for style
   attributes, style elements, and applicable stylesheet content. Keep property
   support and rendering semantics outside this syntax check.
 - Add `ProcessingFeaturesRequirement` in
-  `lib/svg_conform/requirements/processing_features_requirement.rb`. Its YAML
+  `lib/eikogram/svg_conform/requirements/processing_features_requirement.rb`. Its YAML
   configuration names `script`, `animation`, and `interaction` categories and
   their separate IDs/citations. Implement DOM and SAX paths once here. Card 04
   consumes the same serialized requirement unchanged.
-- Require both new requirement files from `lib/svg_conform/requirements.rb` and
-  include them in `SvgConform::Requirements.all`. The existing
+- Require both new requirement files from `lib/eikogram/svg_conform/requirements.rb` and
+  include them in `Eikogram::SvgConform::Requirements.all`. The existing
   `Profile::REQUIREMENTS_CLASS_MAP` discovers their files, and
   `ProfileCompiler` loads and precomputes them; cover those existing mechanisms
   in the profile spec rather than adding a competing registry.
@@ -83,7 +83,7 @@ invalid content model, external-entity attempt, and Appendix G.2 foreign
 content) against the currently bundled Moxml/Leptris stack. Record the result in
 the validator spec. If that stack cannot perform offline validating-DTD checks,
 select the smallest maintained Ruby-compatible validating XML library, add it
-to `svg_conform.gemspec` and `Gemfile`, and lock it. Selection criteria are the
+to `eikogram-svg-conform.gemspec` and `Gemfile`, and lock it. Selection criteria are the
 four probes, supported Ruby versions, no network/entity resolution, and no
 shelling out. Do not substitute a hand-maintained element list for DTD
 validation.
@@ -98,11 +98,11 @@ isolate each matrix row:
   version, DTD content-model, attribute, CSS grammar, and XML-stylesheet cases;
 - one invalid script, animation, and interaction case.
 
-Add `spec/svg_conform/validation/svg_1_1_document_conformance_spec.rb`,
-`spec/svg_conform/validation/css2_core_grammar_spec.rb`,
-`spec/svg_conform/requirements/svg_1_1_document_requirement_spec.rb`,
-`spec/svg_conform/requirements/processing_features_requirement_spec.rb`, and
-`spec/svg_conform/profiles/svg_1_1_full_static_profile_spec.rb`. The profile spec
+Add `spec/eikogram/svg_conform/validation/svg_1_1_document_conformance_spec.rb`,
+`spec/eikogram/svg_conform/validation/css2_core_grammar_spec.rb`,
+`spec/eikogram/svg_conform/requirements/svg_1_1_document_requirement_spec.rb`,
+`spec/eikogram/svg_conform/requirements/processing_features_requirement_spec.rb`, and
+`spec/eikogram/svg_conform/profiles/svg_1_1_full_static_profile_spec.rb`. The profile spec
 runs every fixture through DOM and SAX, compares validity and stable requirement
 IDs, and asserts that all errors have the normative citation. Update
 the existing `docs/profiles.adoc`, `docs/cli_guide.adoc`, and the profile-list
@@ -126,8 +126,8 @@ the profile ID, scope, citations, non-goals, and example command.
 - All changed Ruby passes the repository linter and the gem builds.
 
 ```sh
-bundle exec rspec spec/svg_conform/validation/svg_1_1_document_conformance_spec.rb spec/svg_conform/validation/css2_core_grammar_spec.rb spec/svg_conform/requirements/svg_1_1_document_requirement_spec.rb spec/svg_conform/requirements/processing_features_requirement_spec.rb spec/svg_conform/profiles/svg_1_1_full_static_profile_spec.rb spec/svg_conform/commands/profiles_command_spec.rb
-bundle exec svg_conform check spec/fixtures/profiles/svg_1_1_full_static/valid/minimal-full.svg --profile svg_1_1_full_static --format json
+bundle exec rspec spec/eikogram/svg_conform/validation/svg_1_1_document_conformance_spec.rb spec/eikogram/svg_conform/validation/css2_core_grammar_spec.rb spec/eikogram/svg_conform/requirements/svg_1_1_document_requirement_spec.rb spec/eikogram/svg_conform/requirements/processing_features_requirement_spec.rb spec/eikogram/svg_conform/profiles/svg_1_1_full_static_profile_spec.rb spec/eikogram/svg_conform/commands/profiles_command_spec.rb
+bundle exec eikogram-svg-conform check spec/fixtures/profiles/svg_1_1_full_static/valid/minimal-full.svg --profile svg_1_1_full_static --format json
 bundle exec rubocop
 bundle exec rake build
 ```
@@ -135,4 +135,4 @@ bundle exec rake build
 ## Status
 
 State: done
-PR: https://github.com/claricle/svg_conform/pull/109
+PR: https://github.com/eikogram/eikogram-svg-conform/pull/109

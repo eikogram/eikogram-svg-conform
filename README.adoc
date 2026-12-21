@@ -1,4 +1,4 @@
-= SvgConform: Ruby library for validating and fixing SVG files
+= Eikogram::SvgConform: Ruby library for validating and fixing SVG files
 :toc: left
 :toclevels: 3
 :sectlinks:
@@ -7,18 +7,18 @@
 
 == Purpose
 
-SvgConform is an SVG conformance processor that validates SVG documents against
+Eikogram::SvgConform is an SVG conformance processor that validates SVG documents against
 defined SVG profiles, and supports automatic remediation of profile requirement
 violations when possible.
 
-SvgConform is designed to ensure SVG files meet specific requirements for
+Eikogram::SvgConform is designed to ensure SVG files meet specific requirements for
 different use cases, such as those required in:
 
 * Metanorma documents
 * PDF and PDF/A compliance
 * IETF XMLRFC documents (RFC 7996)
 
-SvgConform is distributed as a Ruby gem.
+Eikogram::SvgConform is distributed as a Ruby gem.
 
 
 == Features
@@ -47,7 +47,7 @@ gem, a declared runtime dependency.
 
 === General
 
-SvgConform is built upon a set of core concepts that define its architecture and
+Eikogram::SvgConform is built upon a set of core concepts that define its architecture and
 functionality.
 
 
@@ -55,7 +55,7 @@ functionality.
 
 An SVG document is a file that contains Scalable Vector Graphics (SVG) content.
 
-In SvgConform, an SVG document is represented by the `SvgConform::Document` class,
+In Eikogram::SvgConform, an SVG document is represented by the `Eikogram::SvgConform::Document` class,
 which wraps the Moxml XML document and provides SVG-specific functionality.
 
 
@@ -66,7 +66,7 @@ An SVG profile is a defined set of requirements that an SVG document must meet.
 These requirements represent concerns that go beyond the SVG standards, such as
 accessibility or stylistic concerns.
 
-In SvgConform, a `Profile` object is a collection of requirements and
+In Eikogram::SvgConform, a `Profile` object is a collection of requirements and
 remediations that define a specific SVG conformance standard.
 
 Each `Profile` object consists of:
@@ -83,7 +83,7 @@ fail
 Conformance to an SVG profile is a measure of the degree to which an SVG
 document meets the requirements of a specific profile.
 
-In SvgConform, SVG conformance is determined by whether an SVG document passes
+In Eikogram::SvgConform, SVG conformance is determined by whether an SVG document passes
 all the requirements defined in the profile.
 
 
@@ -92,7 +92,7 @@ all the requirements defined in the profile.
 An SVG requirement is a specific condition or set of conditions that an SVG
 document must meet.
 
-In SvgConform, a `Requirement` object encapsulates the logic to check for a
+In Eikogram::SvgConform, a `Requirement` object encapsulates the logic to check for a
 specific requirement.
 
 Each `Requirement` object is designed to be modular and focuses on a single
@@ -106,7 +106,7 @@ document to resolve one or more SVG requirement failures.
 
 A remediation action may imply a lossless or lossy change.
 
-In SvgConform, a `Remediation` object encapsulates the logic to perform a
+In Eikogram::SvgConform, a `Remediation` object encapsulates the logic to perform a
 specific remediation action.
 
 Each `Remediation` object targets one or more specific requirements through a
@@ -118,7 +118,7 @@ mapping system.
 Requirements and remediations can be configured with specific parameters to
 customize their behavior.
 
-In SvgConform, `Requirement` and `Remediation` objects are customizable
+In Eikogram::SvgConform, `Requirement` and `Remediation` objects are customizable
 executable components that can be tailored to specific use cases.
 
 These parameters can be set in the profile YAML configuration to influence how
@@ -134,7 +134,7 @@ their relationship, defined in the profile.
 
 === Two-mode architecture
 
-SvgConform uses two distinct operating modes for optimal performance and functionality:
+Eikogram::SvgConform uses two distinct operating modes for optimal performance and functionality:
 
 **SAX Validation Mode** (always used for validation):
 
@@ -159,7 +159,7 @@ writing SAX-compatible requirements.
 
 === Reporting
 
-SvgConform provides detailed reporting on SVG conformance issues.
+Eikogram::SvgConform provides detailed reporting on SVG conformance issues.
 
 * Validation results: Summary of passed and failed checks
 * Report formats: The resulting validation report can be exported
@@ -169,7 +169,7 @@ SvgConform provides detailed reporting on SVG conformance issues.
 
 === Compatibility with other tools
 
-SvgConform aims to deliver accurate results for compatibility with existing SVG
+Eikogram::SvgConform aims to deliver accurate results for compatibility with existing SVG
 profile conformance tools.
 
 See <<external_compliance>> for details.
@@ -183,7 +183,7 @@ Add this line to your application's Gemfile:
 
 [source,ruby]
 ----
-gem 'svg_conform'
+gem 'eikogram-svg-conform'
 ----
 
 And then execute:
@@ -197,7 +197,7 @@ Or install it yourself as:
 
 [source,bash]
 ----
-$ gem install svg_conform
+$ gem install eikogram-svg-conform
 ----
 
 
@@ -212,28 +212,28 @@ List available profiles:
 
 [source,bash]
 ----
-$ svg_conform profiles
+$ eikogram-svg-conform profiles
 ----
 
 Check/validate an SVG file against a profile:
 
 [source,bash]
 ----
-$ svg_conform check file.svg --profile=metanorma
+$ eikogram-svg-conform check file.svg --profile=metanorma
 ----
 
 Check and fix an SVG file to conform to a profile:
 
 [source,bash]
 ----
-$ svg_conform check file.svg --profile=metanorma -f --fix-output=fixed.svg
+$ eikogram-svg-conform check file.svg --profile=metanorma -f --fix-output=fixed.svg
 ----
 
 Batch process a directory of SVG files:
 
 [source,bash]
 ----
-$ svg_conform check --directory=images/ --profile=metanorma -f --output-dir=fixed/
+$ eikogram-svg-conform check --directory=images/ --profile=metanorma -f --output-dir=fixed/
 ----
 
 For comprehensive CLI documentation including all options, workflows, and troubleshooting,
@@ -249,11 +249,11 @@ link:docs/api_reference.adoc[API Reference].
 
 [source,ruby]
 ----
-require 'svg_conform'
+require 'eikogram/svg_conform'
 
 # Load a profile and validate
-profile = SvgConform::Profiles.get(:svg_1_2_rfc)
-document = SvgConform::Document.new(svg_content)
+profile = Eikogram::SvgConform::Profiles.get(:svg_1_2_rfc)
+document = Eikogram::SvgConform::Document.new(svg_content)
 result = profile.validate(document)
 
 puts "Valid: #{result.valid?}"
@@ -276,7 +276,7 @@ The validator accepts multiple input types and always uses SAX validation for me
 
 [source,ruby]
 ----
-validator = SvgConform::Validator.new
+validator = Eikogram::SvgConform::Validator.new
 
 # String input: Direct SAX parsing
 result = validator.validate(svg_string, profile: :metanorma)
@@ -325,7 +325,7 @@ and integration patterns, see link:docs/api_reference.adoc[API Reference].
 
 === Reference manifest
 
-SvgConform provides comprehensive ID and reference tracking through its reference manifest system:
+Eikogram::SvgConform provides comprehensive ID and reference tracking through its reference manifest system:
 
 [source,ruby]
 ----
@@ -360,7 +360,7 @@ See link:docs/reference_manifest.adoc[Reference Manifest Documentation] for comp
 [[external_compliance]]
 == External compliance
 
-SvgConform provides compatibility with existing SVG validation tools:
+Eikogram::SvgConform provides compatibility with existing SVG validation tools:
 
 * **SVGCheck**: 100% error report matching with Python svgcheck tool
 * Profile compatibility modes for different validation tools
@@ -371,7 +371,7 @@ See link:docs/compatibility.adoc[Compatibility Documentation] for details.
 [[image_quality]]
 == Image quality metric
 
-SvgConform provides a quality metric system for analyzing and scoring SVG files
+Eikogram::SvgConform provides a quality metric system for analyzing and scoring SVG files
 across multiple dimensions:
 
 * **Quality Score (0-100)**: Composite score based on error density, severity, and remediability
@@ -396,23 +396,23 @@ under `metanorma` because the profiles have different color restrictions.
 
 [source,bash]
 ----
-# Integrated into main CLI (svg_conform quality analyze)
-svg_conform quality analyze image.svg
+# Integrated into main CLI (eikogram-svg-conform quality analyze)
+eikogram-svg-conform quality analyze image.svg
 
 # Output as YAML
-svg_conform quality analyze image.svg -- --format yaml
+eikogram-svg-conform quality analyze image.svg -- --format yaml
 
 # Batch analyze a directory
-svg_conform quality batch ./svgs -- --output quality_report.csv
+eikogram-svg-conform quality batch ./svgs -- --output quality_report.csv
 
 # With different profile (affects quality score!)
-svg_conform quality analyze image.svg -- --profile metanorma
+eikogram-svg-conform quality analyze image.svg -- --profile metanorma
 ----
 
 [source,ruby]
 ----
 # Single file analysis - returns SvgQualityReport object
-analyzer = SvgConform::ImageQualityAnalyzer.new
+analyzer = Eikogram::SvgConform::ImageQualityAnalyzer.new
 report = analyzer.analyze('image.svg')
 
 # Three output formats from the same object
@@ -442,7 +442,7 @@ link:docs/image_quality.adoc[Image Quality Metric Documentation].
 .Single file analysis with default profile (svg_1_2_rfc)
 [source,text]
 ----
-$ svg_conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg
+$ eikogram-svg-conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg
 
 📊 SVG Quality Report: colors.svg
 
@@ -464,7 +464,7 @@ Errors: 12
 .Same file with metanorma profile (no color restrictions)
 [source,text]
 ----
-$ svg_conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --profile metanorma
+$ eikogram-svg-conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --profile metanorma
 
 📊 SVG Quality Report: colors.svg
 
@@ -483,7 +483,7 @@ Errors: 0
 .Single file analysis (YAML output)
 [source,yaml]
 ----
-$ svg_conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --format yaml
+$ eikogram-svg-conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --format yaml
 
 ---
 file_path: spec/fixtures/svgcheck/inputs/colors.svg
@@ -497,7 +497,7 @@ remediable_errors: 12
 .Single file analysis (JSON output)
 [source,json]
 ----
-$ svg_conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --format json
+$ eikogram-svg-conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --format json
 
 {"file_path":"spec/fixtures/svgcheck/inputs/colors.svg","quality_score":60,...}
 ----
@@ -505,7 +505,7 @@ $ svg_conform quality analyze spec/fixtures/svgcheck/inputs/colors.svg -- --form
 .Batch summary (terminal output with distribution chart)
 [source,text]
 ----
-$ svg_conform quality batch spec/fixtures/svgcheck/inputs -- --summary-only
+$ eikogram-svg-conform quality batch spec/fixtures/svgcheck/inputs -- --summary-only
 
 📊 SVG Quality Batch Report
 
@@ -559,7 +559,7 @@ To install this gem onto your local machine, run `bundle exec rake install`.
 
 == Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/metanorma/svg_conform.
+Bug reports and pull requests are welcome on GitHub at https://github.com/eikogram/eikogram-svg-conform.
 
 
 == License

@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/eikogram/svg_conform"
+
+# Run the Thor CLI
+Eikogram::SvgConform::Cli.start(ARGV)

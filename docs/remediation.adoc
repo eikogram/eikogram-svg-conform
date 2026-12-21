@@ -1,4 +1,4 @@
-= SvgConform remediations
+= Eikogram::SvgConform remediations
 :toc: left
 :toclevels: 3
 :sectlinks:

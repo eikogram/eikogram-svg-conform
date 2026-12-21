@@ -7,7 +7,7 @@ namespace :fixtures do
   task :generate_reports do
     puts "Generating YAML conformance reports for all test fixtures..."
 
-    require_relative "../svg_conform"
+    require_relative "../eikogram/svg_conform"
 
     # Create reports directory
     reports_dir = "spec/fixtures/reports"
@@ -38,7 +38,7 @@ namespace :fixtures do
       error_content = File.read(error_path) if File.exist?(error_path)
 
       # Generate svgcheck report
-      svgcheck_report = SvgConform::ConformanceReport.from_svgcheck_result(
+      svgcheck_report = Eikogram::SvgConform::ConformanceReport.from_svgcheck_result(
         filename,
         error_content,
       )
@@ -50,10 +50,10 @@ namespace :fixtures do
       # Generate svg_conform report
       begin
         # Load and validate with svg_conform using the convenience method
-        validation_result = SvgConform.validate_file(input_path,
-                                                     profile: :svg_1_2_rfc)
+        validation_result = Eikogram::SvgConform.validate_file(input_path,
+                                                               profile: :svg_1_2_rfc)
 
-        svg_conform_report = SvgConform::ConformanceReport.from_svg_conform_result(
+        svg_conform_report = Eikogram::SvgConform::ConformanceReport.from_svg_conform_result(
           filename,
           validation_result,
           profile: "svg_1_2_rfc",
@@ -69,17 +69,17 @@ namespace :fixtures do
         puts "  ❌ Error generating svg_conform report for #{filename}: #{e.message}"
 
         # Still save a minimal svg_conform report
-        error_report = SvgConform::ConformanceReport.new
+        error_report = Eikogram::SvgConform::ConformanceReport.new
         error_report.filename = filename
-        error_report.tool = "svg_conform"
-        error_report.version = SvgConform::VERSION
+        error_report.tool = "eikogram-svg-conform"
+        error_report.version = Eikogram::SvgConform::VERSION
         error_report.timestamp = Time.now.iso8601
         error_report.valid = false
-        error_report.errors = SvgConform::IssueSummary.new
+        error_report.errors = Eikogram::SvgConform::IssueSummary.new
         error_report.errors.total_count = 1
         error_report.errors.by_requirement = { "parse_error" => 1 }
         error_report.errors.sample_issues = [
-          SvgConform::ConformanceIssue.new(
+          Eikogram::SvgConform::ConformanceIssue.new(
             type: "error",
             requirement_id: "parse_error",
             message: e.message,
@@ -87,7 +87,7 @@ namespace :fixtures do
             line: 1,
           ),
         ]
-        error_report.warnings = SvgConform::IssueSummary.new
+        error_report.warnings = Eikogram::SvgConform::IssueSummary.new
         error_report.warnings.total_count = 0
         error_report.warnings.by_requirement = {}
         error_report.warnings.sample_issues = []
@@ -121,7 +121,7 @@ namespace :fixtures do
   task :validate_reports do
     puts "Validating all fixture reports can be loaded..."
 
-    require_relative "../svg_conform"
+    require_relative "../eikogram/svg_conform"
 
     reports_dir = "spec/fixtures/reports"
     unless Dir.exist?(reports_dir)
@@ -145,7 +145,7 @@ namespace :fixtures do
       print "Validating #{filename}... "
 
       begin
-        report = SvgConform::ConformanceReport.load_from_file(report_file)
+        report = Eikogram::SvgConform::ConformanceReport.load_from_file(report_file)
 
         # Basic validation
         raise "Missing filename" unless report.filename
@@ -181,7 +181,7 @@ namespace :fixtures do
   task :compare_reports do
     puts "Comparing fixture reports between svg_conform and svgcheck..."
 
-    require_relative "../svg_conform"
+    require_relative "../eikogram/svg_conform"
 
     reports_dir = "spec/fixtures/reports"
     unless Dir.exist?(reports_dir)
@@ -209,8 +209,8 @@ namespace :fixtures do
       puts "Comparing #{base_filename}..."
 
       begin
-        svg_conform_report = SvgConform::ConformanceReport.load_from_file(svg_conform_path)
-        svgcheck_report = SvgConform::ConformanceReport.load_from_file(svgcheck_path)
+        svg_conform_report = Eikogram::SvgConform::ConformanceReport.load_from_file(svg_conform_path)
+        svgcheck_report = Eikogram::SvgConform::ConformanceReport.load_from_file(svgcheck_path)
 
         comparison = svg_conform_report.compare_with(svgcheck_report)
 
@@ -279,7 +279,7 @@ namespace :fixtures do
     puts "Fixture Report Statistics"
     puts "=" * 40
 
-    require_relative "../svg_conform"
+    require_relative "../eikogram/svg_conform"
 
     reports_dir = "spec/fixtures/reports"
     unless Dir.exist?(reports_dir)
@@ -298,14 +298,14 @@ namespace :fixtures do
     total_svgcheck_errors = 0
 
     svg_conform_reports.each do |report_file|
-      report = SvgConform::ConformanceReport.load_from_file(report_file)
+      report = Eikogram::SvgConform::ConformanceReport.load_from_file(report_file)
       total_svg_conform_errors += report.errors.total_count
     rescue StandardError
       # Skip invalid reports
     end
 
     svgcheck_reports.each do |report_file|
-      report = SvgConform::ConformanceReport.load_from_file(report_file)
+      report = Eikogram::SvgConform::ConformanceReport.load_from_file(report_file)
       total_svgcheck_errors += report.errors.total_count
     rescue StandardError
       # Skip invalid reports

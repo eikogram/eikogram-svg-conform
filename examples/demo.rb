@@ -1,10 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Demo script showing SvgConform capabilities
-require_relative "../lib/svg_conform"
+# Demo script showing Eikogram::SvgConform capabilities
+require_relative "../lib/eikogram/svg_conform"
 
-puts "SvgConform Demo"
+puts "Eikogram::SvgConform Demo"
 puts "=" * 50
 
 # Test with actual fixture files
@@ -12,14 +12,14 @@ fixtures_dir = File.join(__dir__, "..", "spec", "fixtures", "svgcheck",
                          "inputs")
 test_files = ["viewBox-height.svg", "colors.svg", "IETF-test.svg", "good.svg"]
 
-validator = SvgConform::Validator.new
+validator = Eikogram::SvgConform::Validator.new
 
 # Show available profiles
 puts "\n1. Available Profiles:"
 puts "-" * 30
 
-SvgConform::Profiles.available_profiles.each do |name|
-  profile = SvgConform::Profiles.get(name)
+Eikogram::SvgConform::Profiles.available_profiles.each do |name|
+  profile = Eikogram::SvgConform::Profiles.get(name)
   puts "#{name}: #{profile.description} (#{profile.requirement_count} requirements, #{profile.remediation_count} remediations)"
 end
 
@@ -39,7 +39,7 @@ test_files.each do |filename|
   puts
 
   # Test each profile
-  SvgConform::Profiles.available_profiles.each do |profile_name|
+  Eikogram::SvgConform::Profiles.available_profiles.each do |profile_name|
     puts "\n#{profile_name.to_s.upcase} Profile Results:"
     puts "-" * 40
 

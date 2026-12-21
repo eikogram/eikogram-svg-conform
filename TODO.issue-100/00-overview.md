@@ -3,7 +3,7 @@
 ## Outcome
 
 Ship a versioned, zero-runtime-dependency `LensCore` diagnostics contract, make
-`svg_conform` emit that contract without breaking its transitional interfaces,
+`eikogram-svg-conform` emit that contract without breaking its transitional interfaces,
 and add two opt-in, corpus-backed profiles:
 
 - SVG 1.1 Full in static processing mode.
@@ -15,20 +15,20 @@ follow-on work, not part of this issue.
 
 ## Current state
 
-- `svg_conform` defines diagnostics in several places. `ValidationContext` and
+- `eikogram-svg-conform` defines diagnostics in several places. `ValidationContext` and
   `ErrorTracker` collect `infos`, but `ValidationResult`,
   `ConformanceReport`, and the `check` command project only errors and warnings.
 - `ValidationResult#to_h` and `#to_text`, Lutaml-backed
   `ConformanceReport`, CLI JSON/YAML/table output, and the svgcheck compatibility
   path do not share one canonical report object.
 - Profiles are Lutaml models loaded from `config/profiles/*.yml`; requirements
-  are registered independently in `lib/svg_conform/profile.rb`,
-  `lib/svg_conform/profile_compiler.rb`, and
-  `lib/svg_conform/requirements.rb`.
+  are registered independently in `lib/eikogram/svg_conform/profile.rb`,
+  `lib/eikogram/svg_conform/profile_compiler.rb`, and
+  `lib/eikogram/svg_conform/requirements.rb`.
 - Validation supports DOM and SAX requirement hooks, with SAX as the normal
   validation path. The current profiles describe project policies, not complete
   SVG 1.1 Full or SVG 2 secure-static conformance.
-- `SvgConform::References::ReferenceClassifier.classify` already returns typed
+- `Eikogram::SvgConform::References::ReferenceClassifier.classify` already returns typed
   internal-fragment, data-URI, URN, external-URL, and relative-path references.
   `LinkValidationRequirement` consumes that API. Data URIs currently expose
   their media type but are not decoded or syntax-checked.
@@ -46,7 +46,7 @@ kind, stable requirement ID, message, optional citations/remediation/context,
 and an optional typed location that can represent XML coordinates or binary
 offsets/records.
 
-`svg_conform` constructs that report once. Existing hashes, text/table output,
+`eikogram-svg-conform` constructs that report once. Existing hashes, text/table output,
 `ConformanceReport`, and svgcheck-compatible output become projections or
 adapters over it for one transition. The adapter preserves all four existing
 channels: errors, validity errors, warnings, and infos.
@@ -68,7 +68,7 @@ profile do not change.
 | Card | Work item | Depends on | Effort |
 | --- | --- | --- | --- |
 | 01 | Build LensCore diagnostics v1 | — | 4–7 person-days |
-| 02 | Adopt LensCore in svg_conform | 01 | 3–5 person-days |
+| 02 | Adopt LensCore in eikogram-svg-conform | 01 | 3–5 person-days |
 | 03 | Ship SVG 1.1 Full/static | 02 | 8–12 person-days |
 | 04 | Ship SVG 2 secure-static | 02, 03 shared processing/source plumbing | 4–6 person-days |
 | 05 | Freeze the candidate and adoption handoff | 01–04 | 2–4 person-days |
@@ -86,7 +86,7 @@ Card 03 resolves that with a bounded spike before implementation proceeds.
 | --- | --- |
 | SVG 1.1 and SVG 2 profiles ship, are documented, and each has a corpus | Cards 03 and 04 profile specs, focused fixture directories, CLI checks, and profile documentation |
 | The diagnostics model is extracted, versioned, and shaped for reuse by other lenses | Cards 01 and 02 schema/model/renderer specs plus XML and binary location examples |
-| A diagnostics JSON round-trip corpus is pinned | Card 05 byte-stable parse/render goldens tied to exact LensCore and svg_conform commits |
+| A diagnostics JSON round-trip corpus is pinned | Card 05 byte-stable parse/render goldens tied to exact LensCore and eikogram-svg-conform commits |
 | Other lenses can adopt the shape without SVG code | Card 05 host-only check and handoff manifest; actual EMF/PNG/PostScript migrations remain separate issues |
 
 ## Scope boundaries
@@ -94,7 +94,7 @@ Card 03 resolves that with a bounded spike before implementation proceeds.
 Included:
 
 - LensCore schema/model/parser/renderer v1 and its zero-runtime-dependency gem.
-- The svg_conform adapter and transitional aliases.
+- The eikogram-svg-conform adapter and transitional aliases.
 - SVG 1.1 Full/static and SVG 2 secure-static profiles.
 - A pinned JSON corpus and cross-repository adoption handoff.
 

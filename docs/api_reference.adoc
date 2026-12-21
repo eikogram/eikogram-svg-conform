@@ -1,4 +1,4 @@
-= SvgConform Ruby API Reference
+= Eikogram::SvgConform Ruby API Reference
 :toc: left
 :toclevels: 4
 :sectlinks:
@@ -7,7 +7,7 @@
 
 == Purpose
 
-This document provides comprehensive API documentation for the SvgConform Ruby library.
+This document provides comprehensive API documentation for the Eikogram::SvgConform Ruby library.
 
 The API enables programmatic:
 
@@ -21,10 +21,10 @@ The API enables programmatic:
 
 [source,ruby]
 ----
-require 'svg_conform'
+require 'eikogram/svg_conform'
 
 # Validate an SVG file
-validator = SvgConform::Validator.new
+validator = Eikogram::SvgConform::Validator.new
 result = validator.validate_file('image.svg', profile: :"metanorma-sample")
 
 if result.valid?
@@ -37,7 +37,7 @@ end
 
 == Core classes
 
-=== SvgConform::Validator
+=== Eikogram::SvgConform::Validator
 
 The main entry point for validation operations.
 
@@ -45,7 +45,7 @@ The main entry point for validation operations.
 
 [source,ruby]
 ----
-SvgConform::Validator.new(options = {})
+Eikogram::SvgConform::Validator.new(options = {})
 ----
 
 **Parameters**:
@@ -61,7 +61,7 @@ SvgConform::Validator.new(options = {})
 
 [source,ruby]
 ----
-validator = SvgConform::Validator.new(mode: :sax)
+validator = Eikogram::SvgConform::Validator.new(mode: :sax)
 ----
 
 ==== Instance methods
@@ -160,7 +160,7 @@ profiles = validator.available_profiles
 # => [:base, :svg_1_2_rfc, :"metanorma-sample", :lucid, ...]
 ----
 
-=== SvgConform::Profile
+=== Eikogram::SvgConform::Profile
 
 Represents an SVG validation profile with requirements and remediations.
 
@@ -180,7 +180,7 @@ Load a profile from a YAML file.
 
 [source,ruby]
 ----
-profile = SvgConform::Profile.load_from_file('config/profiles/custom.yml')
+profile = Eikogram::SvgConform::Profile.load_from_file('config/profiles/custom.yml')
 ----
 
 ===== save_to_file(profile, file_path)
@@ -196,7 +196,7 @@ Save a profile to a YAML file.
 
 [source,ruby]
 ----
-SvgConform::Profile.save_to_file(profile, 'output.yml')
+Eikogram::SvgConform::Profile.save_to_file(profile, 'output.yml')
 ----
 
 ==== Instance methods
@@ -215,8 +215,8 @@ Validate a document against this profile.
 
 [source,ruby]
 ----
-profile = SvgConform::Profiles.get(:"metanorma-sample")
-document = SvgConform::Document.from_file('image.svg')
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+document = Eikogram::SvgConform::Document.from_file('image.svg')
 result = profile.validate(document)
 ----
 
@@ -234,8 +234,8 @@ Apply all remediations defined in the profile.
 
 [source,ruby]
 ----
-profile = SvgConform::Profiles.get(:"metanorma-sample")
-document = SvgConform::Document.from_file('image.svg')
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+document = Eikogram::SvgConform::Document.from_file('image.svg')
 
 changes = profile.apply_remediations(document)
 puts "Applied #{changes.length} changes"
@@ -257,9 +257,9 @@ Add a requirement to the profile.
 
 [source,ruby]
 ----
-profile = SvgConform::Profile.new
+profile = Eikogram::SvgConform::Profile.new
 profile.add_requirement(
-  SvgConform::Requirements::ViewboxRequiredRequirement.new
+  Eikogram::SvgConform::Requirements::ViewboxRequiredRequirement.new
 )
 ----
 
@@ -322,7 +322,7 @@ Get number of remediations in the profile.
 * `requirements` (Array<BaseRequirement>) - Array of requirements
 * `remediations` (Array<BaseRemediation>) - Array of remediations
 
-=== SvgConform::ValidationResult
+=== Eikogram::SvgConform::ValidationResult
 
 Result object returned from validation operations.
 
@@ -462,7 +462,7 @@ if result.has_unresolved_references?
 end
 ----
 
-=== SvgConform::Document
+=== Eikogram::SvgConform::Document
 
 DOM wrapper for SVG documents using Moxml.
 
@@ -482,7 +482,7 @@ Create document from XML string.
 
 [source,ruby]
 ----
-document = SvgConform::Document.new(svg_string)
+document = Eikogram::SvgConform::Document.new(svg_string)
 ----
 
 ===== from_file(file_path)
@@ -499,7 +499,7 @@ Create document from file.
 
 [source,ruby]
 ----
-document = SvgConform::Document.from_file('image.svg')
+document = Eikogram::SvgConform::Document.from_file('image.svg')
 ----
 
 ===== from_content(content)
@@ -521,7 +521,7 @@ Create document from a DOM node (Nokogiri or Moxml).
 [source,ruby]
 ----
 nokogiri_element = Nokogiri::XML(svg_string).root
-document = SvgConform::Document.from_node(nokogiri_element)
+document = Eikogram::SvgConform::Document.from_node(nokogiri_element)
 ----
 
 ==== Instance methods
@@ -562,7 +562,7 @@ Find all elements matching XPath.
 
 [source,ruby]
 ----
-document = SvgConform::Document.from_file('image.svg')
+document = Eikogram::SvgConform::Document.from_file('image.svg')
 
 # Access root element
 root = document.root
@@ -577,7 +577,7 @@ root.set_attribute('width', '500')
 File.write('modified.svg', document.to_xml)
 ----
 
-=== SvgConform::RemediationRunner
+=== Eikogram::SvgConform::RemediationRunner
 
 Runner for applying remediations to SVG files.
 
@@ -585,7 +585,7 @@ Runner for applying remediations to SVG files.
 
 [source,ruby]
 ----
-SvgConform::RemediationRunner.new(profile:, options: {})
+Eikogram::SvgConform::RemediationRunner.new(profile:, options: {})
 ----
 
 **Parameters**:
@@ -648,8 +648,8 @@ Get remediations from the profile.
 
 [source,ruby]
 ----
-profile = SvgConform::Profiles.get(:"metanorma-sample")
-runner = SvgConform::RemediationRunner.new(profile: profile)
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+runner = Eikogram::SvgConform::RemediationRunner.new(profile: profile)
 
 result = runner.run_remediation_file('input.svg')
 
@@ -661,7 +661,7 @@ else
 end
 ----
 
-=== SvgConform::RemediationRunResult
+=== Eikogram::SvgConform::RemediationRunResult
 
 Result of remediation operation.
 
@@ -720,7 +720,7 @@ Convert to hash.
 
 == Profile management
 
-=== SvgConform::Profiles
+=== Eikogram::SvgConform::Profiles
 
 Module for managing built-in profiles.
 
@@ -740,8 +740,8 @@ Get a profile by name.
 
 [source,ruby]
 ----
-profile = SvgConform::Profiles.get(:"metanorma-sample")
-profile = SvgConform::Profiles.get('svg_1_2_rfc')
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+profile = Eikogram::SvgConform::Profiles.get('svg_1_2_rfc')
 ----
 
 ===== available_profiles
@@ -754,11 +754,11 @@ Get list of available profile names.
 
 [source,ruby]
 ----
-profiles = SvgConform::Profiles.available_profiles
+profiles = Eikogram::SvgConform::Profiles.available_profiles
 # => [:base, :svg_1_2_rfc, :"metanorma-sample", ...]
 
 profiles.each do |name|
-  profile = SvgConform::Profiles.get(name)
+  profile = Eikogram::SvgConform::Profiles.get(name)
   puts "#{name}: #{profile.description}"
 end
 ----
@@ -790,7 +790,7 @@ end
 
 == Requirements
 
-All requirement classes inherit from `SvgConform::Requirements::BaseRequirement`.
+All requirement classes inherit from `Eikogram::SvgConform::Requirements::BaseRequirement`.
 
 === Common requirement methods
 
@@ -808,7 +808,7 @@ Ensures SVG has a `viewBox` attribute.
 
 [source,ruby]
 ----
-requirement = SvgConform::Requirements::ViewboxRequiredRequirement.new
+requirement = Eikogram::SvgConform::Requirements::ViewboxRequiredRequirement.new
 ----
 
 ==== AllowedElementsRequirement
@@ -821,7 +821,7 @@ Validates elements against whitelist.
 
 [source,ruby]
 ----
-requirement = SvgConform::Requirements::AllowedElementsRequirement.new(
+requirement = Eikogram::SvgConform::Requirements::AllowedElementsRequirement.new(
   config: {
     'allowed_elements' => ['svg', 'rect', 'circle', 'path']
   }
@@ -846,7 +846,7 @@ Restricts font families.
 
 [source,ruby]
 ----
-requirement = SvgConform::Requirements::FontFamilyRequirement.new(
+requirement = Eikogram::SvgConform::Requirements::FontFamilyRequirement.new(
   config: {
     'allowed_families' => ['Arial', 'Helvetica', 'sans-serif']
   }
@@ -904,7 +904,7 @@ Detects forbidden elements or attributes.
 
 == Remediations
 
-All remediation classes inherit from `SvgConform::Remediations::BaseRemediation`.
+All remediation classes inherit from `Eikogram::SvgConform::Remediations::BaseRemediation`.
 
 === Common remediation methods
 
@@ -958,7 +958,7 @@ Converts presentation attributes to inline styles.
 
 == Reference tracking
 
-=== SvgConform::References::ReferenceManifest
+=== Eikogram::SvgConform::References::ReferenceManifest
 
 Tracks all IDs and references in an SVG document.
 
@@ -1023,7 +1023,7 @@ if manifest.unresolved_internal_references.any?
 end
 ----
 
-=== SvgConform::References::IdDefinition
+=== Eikogram::SvgConform::References::IdDefinition
 
 Represents an ID definition.
 
@@ -1034,7 +1034,7 @@ Represents an ID definition.
 * `line_number` (Integer) - Line number in source
 * `namespace` (String) - Element namespace
 
-=== SvgConform::References::BaseReference
+=== Eikogram::SvgConform::References::BaseReference
 
 Represents a reference to an ID.
 
@@ -1060,28 +1060,28 @@ Represents a reference to an ID.
 
 [source,ruby]
 ----
-profile = SvgConform::Profile.new
+profile = Eikogram::SvgConform::Profile.new
 profile.name = 'custom'
 profile.description = 'Custom validation profile'
 
 # Add requirements
 profile.add_requirement(
-  SvgConform::Requirements::ViewboxRequiredRequirement.new
+  Eikogram::SvgConform::Requirements::ViewboxRequiredRequirement.new
 )
 profile.add_requirement(
-  SvgConform::Requirements::NoExternalImagesRequirement.new
+  Eikogram::SvgConform::Requirements::NoExternalImagesRequirement.new
 )
 
 # Add remediations
 profile.add_remediation(
-  SvgConform::Remediations::ViewboxRemediation.new
+  Eikogram::SvgConform::Remediations::ViewboxRemediation.new
 )
 profile.add_remediation(
-  SvgConform::Remediations::ImageEmbeddingRemediation.new
+  Eikogram::SvgConform::Remediations::ImageEmbeddingRemediation.new
 )
 
 # Save to file
-SvgConform::Profile.save_to_file(profile, 'custom-profile.yml')
+Eikogram::SvgConform::Profile.save_to_file(profile, 'custom-profile.yml')
 ----
 
 ==== From YAML
@@ -1108,14 +1108,14 @@ remediations:
 
 [source,ruby]
 ----
-profile = SvgConform::Profile.load_from_file('custom-profile.yml')
+profile = Eikogram::SvgConform::Profile.load_from_file('custom-profile.yml')
 ----
 
 === Batch processing pattern
 
 [source,ruby]
 ----
-validator = SvgConform::Validator.new
+validator = Eikogram::SvgConform::Validator.new
 results = {}
 errors = []
 
@@ -1154,8 +1154,8 @@ end
 
 [source,ruby]
 ----
-profile = SvgConform::Profiles.get(:"metanorma-sample")
-runner = SvgConform::RemediationRunner.new(profile: profile)
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+runner = Eikogram::SvgConform::RemediationRunner.new(profile: profile)
 
 Dir.glob('input/**/*.svg').each do |input_file|
   output_file = input_file.sub('input/', 'output/')
@@ -1213,9 +1213,9 @@ end
 # Metanorma integration example
 class SVGProcessor
   def initialize
-    @validator = SvgConform::Validator.new
-    @profile = SvgConform::Profiles.get(:"metanorma-sample")
-    @runner = SvgConform::RemediationRunner.new(profile: @profile)
+    @validator = Eikogram::SvgConform::Validator.new
+    @profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample")
+    @runner = Eikogram::SvgConform::RemediationRunner.new(profile: @profile)
   end
 
   def process_svg_element(nokogiri_element)
@@ -1260,7 +1260,7 @@ Raised when validation fails due to invalid input.
 ----
 begin
   result = validator.validate_file('missing.svg', profile: :"metanorma-sample")
-rescue SvgConform::ValidationError => e
+rescue Eikogram::SvgConform::ValidationError => e
   puts "Validation error: #{e.message}"
 end
 ----
@@ -1272,8 +1272,8 @@ Raised when profile is not found or invalid.
 [source,ruby]
 ----
 begin
-  profile = SvgConform::Profiles.get(:nonexistent)
-rescue SvgConform::ProfileError => e
+  profile = Eikogram::SvgConform::Profiles.get(:nonexistent)
+rescue Eikogram::SvgConform::ProfileError => e
   puts "Profile error: #{e.message}"
 end
 ----
@@ -1283,7 +1283,7 @@ end
 [source,ruby]
 ----
 def safe_validate(file_path, profile)
-  validator = SvgConform::Validator.new
+  validator = Eikogram::SvgConform::Validator.new
 
   # Check file exists
   unless File.exist?(file_path)
@@ -1298,7 +1298,7 @@ def safe_validate(file_path, profile)
       errors: result.errors.map(&:message),
       warnings: result.warnings.map(&:message)
     }
-  rescue SvgConform::ValidationError => e
+  rescue Eikogram::SvgConform::ValidationError => e
     { error: "Validation failed: #{e.message}" }
   rescue => e
     { error: "Unexpected error: #{e.message}" }
@@ -1327,13 +1327,13 @@ end
 [source,ruby]
 ----
 # SAX mode (recommended for validation only)
-validator = SvgConform::Validator.new(mode: :sax)
+validator = Eikogram::SvgConform::Validator.new(mode: :sax)
 
 # Auto mode (SAX for files >1MB, DOM otherwise)
-validator = SvgConform::Validator.new(mode: :auto)
+validator = Eikogram::SvgConform::Validator.new(mode: :auto)
 
 # DOM mode (only for small files)
-validator = SvgConform::Validator.new(mode: :dom)
+validator = Eikogram::SvgConform::Validator.new(mode: :dom)
 ----
 
 === Batch processing optimization
@@ -1341,8 +1341,8 @@ validator = SvgConform::Validator.new(mode: :dom)
 [source,ruby]
 ----
 # Efficient batch processing
-validator = SvgConform::Validator.new(mode: :sax)
-profile = SvgConform::Profiles.get(:"metanorma-sample") # Cache profile
+validator = Eikogram::SvgConform::Validator.new(mode: :sax)
+profile = Eikogram::SvgConform::Profiles.get(:"metanorma-sample") # Cache profile
 
 files.each do |file|
   result = validator.validate_file(file, profile: profile)
@@ -1363,11 +1363,11 @@ end
 
 For issues or questions:
 
-* GitHub: https://github.com/metanorma/svg_conform
-* Issues: https://github.com/metanorma/svg_conform/issues
+* GitHub: https://github.com/eikogram/eikogram-svg-conform
+* Issues: https://github.com/eikogram/eikogram-svg-conform/issues
 
 == Conclusion
 
-The SvgConform API provides a comprehensive toolkit for SVG validation and remediation. The object-oriented design makes it easy to extend with custom requirements and remediations, while the built-in profiles handle common use cases.
+The Eikogram::SvgConform API provides a comprehensive toolkit for SVG validation and remediation. The object-oriented design makes it easy to extend with custom requirements and remediations, while the built-in profiles handle common use cases.
 
 For CLI usage, see the link:cli_guide.adoc[CLI Guide].
