@@ -43,6 +43,19 @@ RSpec.describe "Structure and presentation requirement coverage" do # rubocop:di
     )
   end
 
+  it "lists the RDF namespaces it enforces when nothing else is allowed" do
+    # Validation then allows only RDF_NAMESPACES (allowed_namespaces +
+    # RDF_NAMESPACES in validate_sax_element), so coverage must list them.
+    requirement = SvgConform::Requirements::NamespaceRequirement.new(
+      allowed_namespaces: [], allow_rdf_metadata: true,
+    )
+
+    expect(requirement.coverage[:attribute_patterns]).to eq(
+      SvgConform::Requirements::NamespaceRequirement::RDF_NAMESPACES
+        .map { |namespace| "{#{namespace}}*" },
+    )
+  end
+
   it "lists denied namespaces as patterns" do
     requirement = SvgConform::Requirements::NamespaceRequirement.new(
       allowed_namespaces: [], disallowed_namespaces: ["lucid"],

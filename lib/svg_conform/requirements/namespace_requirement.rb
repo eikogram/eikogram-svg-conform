@@ -36,8 +36,9 @@ module SvgConform
       end
 
       def coverage
+        # Mirrors the allow-list validate_sax_element enforces.
         allowed = allowed_namespaces.to_a
-        allowed += RDF_NAMESPACES if allow_rdf_metadata && !allowed.empty?
+        allowed += RDF_NAMESPACES if allow_rdf_metadata
         namespaces = (allowed + disallowed_namespaces.to_a).uniq
         super.merge(
           # The namespace of every element is checked, so no element list
