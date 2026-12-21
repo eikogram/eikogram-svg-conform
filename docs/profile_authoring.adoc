@@ -85,9 +85,8 @@ from the YAML `description`).
 [#import]
 == Import and overriding imported requirements
 
-A profile may name another profile in `import`, as the built-in
-`metanorma-sample` does with `base`. The key is stored on the loaded profile
-(`profile.import`), but `Profile.load_from_file` does not resolve it: the
+A profile may name another profile in `import`. No built-in profile does. The
+key is stored on the loaded profile (`profile.import`), but `Profile.load_from_file` does not resolve it: the
 requirements and remediations of the imported profile are not added. A profile
 that only says `import: "base"` has only the requirements it lists itself.
 

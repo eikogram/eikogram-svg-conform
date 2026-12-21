@@ -56,6 +56,46 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
     expect(examples.map { |e| e[:id] }.uniq.size).to eq(examples.size)
   end
 
+  describe "claims about built-in profiles" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+    let(:builtin_names) do
+      Dir.glob(File.join(SvgConform::Profile::PROFILES_DIR, "*.yml"))
+        .map { |path| File.basename(path, ".yml") }
+    end
+    let(:guide_text) do
+      File.read(File.expand_path("../../../docs/profile_authoring.adoc",
+                                 __dir__))
+    end
+
+    it "only says a built-in profile imports another if it does" do
+      claimed = guide_text.split(/\n\s*\n/).flat_map do |paragraph|
+        flat = paragraph.gsub(/\s+/, " ")
+        next [] unless flat.include?("built-in") && flat.include?("`import`")
+
+        builtin_names.select { |name| flat.include?("`#{name}`") }
+      end
+
+      claimed.each do |name|
+        profile = SvgConform::Profile.load_from_file(
+          File.join(SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
+        )
+        expect(profile.import).not_to be_nil,
+                                      "guide says #{name} uses import, but it has none"
+      end
+    end
+
+    it "states that no built-in profile uses import, which is true" do
+      users = builtin_names.select do |name|
+        SvgConform::Profile.load_from_file(
+          File.join(SvgConform::Profile::PROFILES_DIR, "#{name}.yml"),
+        ).import
+      end
+
+      expect(users).to be_empty
+      expect(guide_text.gsub(/\s+/, " "))
+        .to include("No built-in profile does.")
+    end
+  end
+
   it "documents an outcome for every YAML example" do
     expect(yaml_examples.map { |e| e[:id] })
       .to match_array(%w[minimal_profile colors_overlay])

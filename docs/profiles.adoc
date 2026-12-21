@@ -497,16 +497,19 @@ See link:remediation.adoc#viewbox-remediation[ViewboxRemediation], link:remediat
 
 == Profile Inheritance and Customization
 
-Profiles support inheritance through the `import` directive:
+A profile file may name another profile in `import`, but loading does not
+resolve it (see
+link:profile_authoring.adoc#import[the guide's import section] for composing
+profiles in Ruby). The example below shows the key, not working inheritance:
 
 [source,yaml]
 ----
 # config/profiles/my_custom_profile.yml
 name: "Custom Organization Profile"
 description: "Extends base profile with organization rules"
-import: "base"  # Inherit all base profile requirements
+import: "base"  # Recorded only; base's requirements are not added on load
 
-# Add additional requirements
+# Requirements this profile defines itself
 requirements:
   - id: "custom_colors"
     type: "ColorRestrictionsRequirement"
