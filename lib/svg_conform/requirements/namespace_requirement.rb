@@ -40,7 +40,9 @@ module SvgConform
         allowed += RDF_NAMESPACES if allow_rdf_metadata && !allowed.empty?
         namespaces = (allowed + disallowed_namespaces.to_a).uniq
         super.merge(
-          elements: ["svg"], attributes: ["xmlns"],
+          # The namespace of every element is checked, so no element list
+          # narrows the coverage (an empty list means all elements).
+          elements: [], attributes: ["xmlns"],
           attribute_patterns: namespaces.map { |namespace| "{#{namespace}}*" },
           scope: "element-namespace"
         )

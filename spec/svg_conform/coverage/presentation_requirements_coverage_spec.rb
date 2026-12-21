@@ -17,10 +17,19 @@ RSpec.describe "Structure and presentation requirement coverage" do # rubocop:di
 
   it "covers the configured namespaces on the svg element" do
     expect(coverage_of(:base, "namespace")).to eq(
-      elements: ["svg"], attributes: ["xmlns"],
+      elements: [], attributes: ["xmlns"],
       attribute_patterns: ["{http://www.w3.org/2000/svg}*"],
       scope: "element-namespace"
     )
+  end
+
+  it "does not limit namespace coverage to the svg element" do
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" ' \
+          'xmlns:x="urn:bad"><x:foo/></svg>'
+    result = SvgConform::Validator.new.validate(svg, profile: :base)
+
+    expect(result.errors.map(&:requirement_id)).to include("namespace")
+    expect(coverage_of(:base, "namespace")[:elements]).to be_empty
   end
 
   it "adds the RDF namespaces when the requirement allows RDF metadata" do
