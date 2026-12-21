@@ -15,7 +15,7 @@ RSpec.describe "Structure and presentation requirement coverage" do # rubocop:di
     )
   end
 
-  it "covers the configured namespaces on the svg element" do
+  it "covers the configured namespaces of every element" do
     expect(coverage_of(:base, "namespace")).to eq(
       elements: [], attributes: ["xmlns"],
       attribute_patterns: ["{http://www.w3.org/2000/svg}*"],
