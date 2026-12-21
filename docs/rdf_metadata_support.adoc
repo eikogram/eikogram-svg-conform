@@ -4,7 +4,7 @@
 
 == Overview
 
-The `svg_conform` library provides configurable support for RDF (Resource Description Framework) metadata in SVG files. This allows profiles to choose whether to accept or reject RDF metadata namespaces commonly found in SVG files exported from graphics applications.
+The `eikogram-svg-conform` library provides configurable support for RDF (Resource Description Framework) metadata in SVG files. This allows profiles to choose whether to accept or reject RDF metadata namespaces commonly found in SVG files exported from graphics applications.
 
 == Background
 
@@ -180,7 +180,7 @@ Use `svg_1_2_rfc_with_rdf` profile:
 
 [source,bash]
 ----
-svg_conform check diagram.svg --profile svg_1_2_rfc_with_rdf
+eikogram-svg-conform check diagram.svg --profile svg_1_2_rfc_with_rdf
 ----
 
 Result: RDF metadata silently allowed, focus on SVG content validation
@@ -191,7 +191,7 @@ Use `svg_1_2_rfc` profile:
 
 [source,bash]
 ----
-svg_conform check diagram.svg --profile svg_1_2_rfc
+eikogram-svg-conform check diagram.svg --profile svg_1_2_rfc
 ----
 
 Result: RDF metadata reported as errors, strict conformance enforced

@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Working example based on README.adoc Ruby API usage section
-require_relative "../lib/svg_conform"
+require_relative "../lib/eikogram/svg_conform"
 
 puts "=" * 60
 puts "README Ruby API Usage Example"
@@ -22,8 +22,8 @@ puts svg_content
 puts
 
 # Load a profile and validate
-profile = SvgConform::Profiles.get(:svg_1_2_rfc)
-document = SvgConform::Document.new(svg_content)
+profile = Eikogram::SvgConform::Profiles.get(:svg_1_2_rfc)
+document = Eikogram::SvgConform::Document.new(svg_content)
 result = profile.validate(document)
 
 puts "Validation Results:"

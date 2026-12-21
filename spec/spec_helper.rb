@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "svg_conform"
+require "eikogram/svg_conform"
 require "canon"
 
 # Load shared examples
@@ -20,18 +20,18 @@ RSpec.configure do |config|
   # Clear class-level caches before each test to prevent pollution
   config.before do
     # Clear AllowedElementsRequirement configuration cache
-    if defined?(SvgConform::Requirements::AllowedElementsRequirement)
-      SvgConform::Requirements::AllowedElementsRequirement.configuration_validation_cache.clear
+    if defined?(Eikogram::SvgConform::Requirements::AllowedElementsRequirement)
+      Eikogram::SvgConform::Requirements::AllowedElementsRequirement.configuration_validation_cache.clear
     end
 
     # Clear ProfileCompiler compile cache
-    if defined?(SvgConform::ProfileCompiler)
-      SvgConform::ProfileCompiler.compile_cache.clear
+    if defined?(Eikogram::SvgConform::ProfileCompiler)
+      Eikogram::SvgConform::ProfileCompiler.compile_cache.clear
     end
 
     # Clear Profiles module cache
-    if defined?(SvgConform::Profiles)
-      SvgConform::Profiles.clear_cache!
+    if defined?(Eikogram::SvgConform::Profiles)
+      Eikogram::SvgConform::Profiles.clear_cache!
     end
   end
 end

@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 require "bundler/setup"
-require "svg_conform"
+require "eikogram/svg_conform"
 require "nokogiri"
 require "moxml"
 
@@ -17,10 +17,10 @@ svg_content = <<~SVG
   </svg>
 SVG
 
-validator = SvgConform::Validator.new(mode: :sax)
+validator = Eikogram::SvgConform::Validator.new(mode: :sax)
 
 puts "=" * 60
-puts "SvgConform: Document Object Input Demo"
+puts "Eikogram::SvgConform: Document Object Input Demo"
 puts "=" * 60
 
 # 1. String input (backward compatible)

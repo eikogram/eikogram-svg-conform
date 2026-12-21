@@ -127,38 +127,38 @@ content_health:
 
 ## Files to Create
 
-### 1. `lib/svg_conform/quality_metrics/configuration.rb` ✅ DONE
-- `SvgConform::QualityMetrics::Configuration` class
+### 1. `lib/eikogram/svg_conform/quality_metrics/configuration.rb` ✅ DONE
+- `Eikogram::SvgConform::QualityMetrics::Configuration` class
 - Loads and validates YAML configuration
 - Provides accessor methods for all quality settings
 - Merges default configuration with user overrides
 - Implements frozen/immutable configuration after loading
 
-### 2. `lib/svg_conform/quality_metrics/error_analyzer.rb` ✅ DONE
-- `SvgConform::QualityMetrics::ErrorAnalyzer` class
+### 2. `lib/eikogram/svg_conform/quality_metrics/error_analyzer.rb` ✅ DONE
+- `Eikogram::SvgConform::QualityMetrics::ErrorAnalyzer` class
 - `analyze_errors(validation_result, config)` - returns error breakdown
 - Categorizes by violation type, severity, remediability
 - Returns hash with counts: critical_errors, high_errors, medium_errors, etc.
 
-### 3. `lib/svg_conform/quality_metrics/feature_detector.rb` ✅ DONE
-- `SvgConform::QualityMetrics::FeatureDetector` class
+### 3. `lib/eikogram/svg_conform/quality_metrics/feature_detector.rb` ✅ DONE
+- `Eikogram::SvgConform::QualityMetrics::FeatureDetector` class
 - `detect_features(content_or_path)` - returns feature flags hash
 - Uses regex patterns from configuration
 - Supports both string content and file path inputs
 
-### 4. `lib/svg_conform/quality_metrics/complexity_calculator.rb` ✅ DONE
-- `SvgConform::QualityMetrics::ComplexityCalculator` class
+### 4. `lib/eikogram/svg_conform/quality_metrics/complexity_calculator.rb` ✅ DONE
+- `Eikogram::SvgConform::QualityMetrics::ComplexityCalculator` class
 - `calculate_complexity(document, config)` - returns 1-10 index
 - Counts elements, measures depth, applies feature bonuses
 
-### 5. `lib/svg_conform/quality_metrics/quality_calculator.rb` ✅ DONE
-- `SvgConform::QualityMetrics::QualityCalculator` class
+### 5. `lib/eikogram/svg_conform/quality_metrics/quality_calculator.rb` ✅ DONE
+- `Eikogram::SvgConform::QualityMetrics::QualityCalculator` class
 - `calculate_score(validation_result, file_size_bytes, config)` - returns 0-100 score
 - `determine_level(score, config)` - returns EXCELLENT/GOOD/FAIR/POOR/CRITICAL
 - Uses configuration for all weights and thresholds
 
-### 6. `lib/svg_conform/image_quality_analyzer.rb` ✅ DONE
-- `SvgConform::ImageQualityAnalyzer` main class
+### 6. `lib/eikogram/svg_conform/image_quality_analyzer.rb` ✅ DONE
+- `Eikogram::SvgConform::ImageQualityAnalyzer` main class
 - Uses Composition to delegate to specialized classes
 - `analyze_file(path, profile: :svg_1_2_rfc, config: nil)` - single file
 - `analyze_directory(dir, pattern: '**/*.svg', **options)` - batch
@@ -189,16 +189,16 @@ content_health:
 
 ## Files to Modify
 
-### 1. `lib/svg_conform.rb` ✅ DONE
+### 1. `lib/eikogram/svg_conform.rb` ✅ DONE
 - Add autoload entries:
   ```ruby
-  autoload :ImageQualityAnalyzer, 'svg_conform/image_quality_analyzer'
+  autoload :ImageQualityAnalyzer, 'eikogram-svg-conform/image_quality_analyzer'
   module QualityMetrics
-    autoload :Configuration, 'svg_conform/quality_metrics/configuration'
-    autoload :QualityCalculator, 'svg_conform/quality_metrics/quality_calculator'
-    autoload :FeatureDetector, 'svg_conform/quality_metrics/feature_detector'
-    autoload :ComplexityCalculator, 'svg_conform/quality_metrics/complexity_calculator'
-    autoload :ErrorAnalyzer, 'svg_conform/quality_metrics/error_analyzer'
+    autoload :Configuration, 'eikogram-svg-conform/quality_metrics/configuration'
+    autoload :QualityCalculator, 'eikogram-svg-conform/quality_metrics/quality_calculator'
+    autoload :FeatureDetector, 'eikogram-svg-conform/quality_metrics/feature_detector'
+    autoload :ComplexityCalculator, 'eikogram-svg-conform/quality_metrics/complexity_calculator'
+    autoload :ErrorAnalyzer, 'eikogram-svg-conform/quality_metrics/error_analyzer'
   end
   ```
 
@@ -210,27 +210,27 @@ content_health:
 
 ## Implementation Order
 
-1. **Configuration class** (`lib/svg_conform/quality_metrics/configuration.rb`) ✅
+1. **Configuration class** (`lib/eikogram/svg_conform/quality_metrics/configuration.rb`) ✅
    - Foundation - all other classes depend on it
    - Must support YAML loading and override via Hash
 
-2. **Error Analyzer** (`lib/svg_conform/quality_metrics/error_analyzer.rb`) ✅
+2. **Error Analyzer** (`lib/eikogram/svg_conform/quality_metrics/error_analyzer.rb`) ✅
    - Uses ValidationResult to categorize errors
    - Depends on Configuration for severity/remediability lookup
 
-3. **Feature Detector** (`lib/svg_conform/quality_metrics/feature_detector.rb`) ✅
+3. **Feature Detector** (`lib/eikogram/svg_conform/quality_metrics/feature_detector.rb`) ✅
    - Regex-based detection from content
    - Depends on Configuration for pattern customization
 
-4. **Complexity Calculator** (`lib/svg_conform/quality_metrics/complexity_calculator.rb`) ✅
+4. **Complexity Calculator** (`lib/eikogram/svg_conform/quality_metrics/complexity_calculator.rb`) ✅
    - Document traversal for element counting
    - Depends on Configuration for weights
 
-5. **Quality Calculator** (`lib/svg_conform/quality_metrics/quality_calculator.rb`) ✅
+5. **Quality Calculator** (`lib/eikogram/svg_conform/quality_metrics/quality_calculator.rb`) ✅
    - Core scoring algorithm
    - Depends on Configuration for all weights/thresholds
 
-6. **Image Quality Analyzer** (`lib/svg_conform/image_quality_analyzer.rb`) ✅
+6. **Image Quality Analyzer** (`lib/eikogram/svg_conform/image_quality_analyzer.rb`) ✅
    - Orchestrates all components
    - Provides public API
 
@@ -248,7 +248,7 @@ content_health:
 
 ### Configuration Class
 ```ruby
-module SvgConform
+module Eikogram::SvgConform
   module QualityMetrics
     class Configuration
       # Load from YAML file
@@ -280,7 +280,7 @@ end
 
 ### Image Quality Analyzer Class
 ```ruby
-module SvgConform
+module Eikogram::SvgConform
   class ImageQualityAnalyzer
     def initialize(config: nil)
       # config: QualityMetrics::Configuration instance, or nil for defaults
@@ -360,18 +360,18 @@ end
 All core functionality has been implemented and verified:
 
 ### Files Created
-- `lib/svg_conform/quality_metrics/configuration.rb` - Configuration with YAML loading
-- `lib/svg_conform/quality_metrics/error_analyzer.rb` - Error categorization
-- `lib/svg_conform/quality_metrics/feature_detector.rb` - Feature detection
-- `lib/svg_conform/quality_metrics/complexity_calculator.rb` - Complexity scoring
-- `lib/svg_conform/quality_metrics/quality_calculator.rb` - Quality score calculation
-- `lib/svg_conform/image_quality_analyzer.rb` - Main orchestrator
+- `lib/eikogram/svg_conform/quality_metrics/configuration.rb` - Configuration with YAML loading
+- `lib/eikogram/svg_conform/quality_metrics/error_analyzer.rb` - Error categorization
+- `lib/eikogram/svg_conform/quality_metrics/feature_detector.rb` - Feature detection
+- `lib/eikogram/svg_conform/quality_metrics/complexity_calculator.rb` - Complexity scoring
+- `lib/eikogram/svg_conform/quality_metrics/quality_calculator.rb` - Quality score calculation
+- `lib/eikogram/svg_conform/image_quality_analyzer.rb` - Main orchestrator
 - `config/quality_metrics.yml` - Default YAML configuration
 - `bin/svg_quality` - CLI tool
 - `docs/image_quality.adoc` - Documentation
 
 ### Files Modified
-- `lib/svg_conform.rb` - Added autoloads
+- `lib/eikogram/svg_conform.rb` - Added autoloads
 - `README.adoc` - Added quality metric section
 
 ### Verified Scoring Behavior
@@ -402,8 +402,8 @@ ruby -I lib bin/svg_quality summary ./svgs
 ```
 
 ```ruby
-require 'svg_conform'
-analyzer = SvgConform::ImageQualityAnalyzer.new
+require 'eikogram/svg_conform'
+analyzer = Eikogram::SvgConform::ImageQualityAnalyzer.new
 result = analyzer.analyze_file('image.svg')
 puts "Quality: #{result[:quality_score]} (#{result[:quality_level]})"
 ```

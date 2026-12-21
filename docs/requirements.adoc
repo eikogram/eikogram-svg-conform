@@ -1,4 +1,4 @@
-= SvgConform requirements
+= Eikogram::SvgConform requirements
 :toc: left
 :toclevels: 3
 :sectlinks:
@@ -1177,11 +1177,11 @@ Implemented as `LinkValidationRequirement`.
 
 The requirement classifies references into types based on validation scope:
 
-* **Internal references**: Validated by svg_conform (e.g., `#element-id`, `data:` URIs)
+* **Internal references**: Validated by eikogram-svg-conform (e.g., `#element-id`, `data:` URIs)
 * **External references**: Deferred to consumer validation (e.g., URNs, URLs, relative paths)
 
 This enables consumers like Metanorma to validate external references in their
-own context rather than having svg_conform report them as errors.
+own context rather than having eikogram-svg-conform report them as errors.
 
 ==== Configuration options
 
