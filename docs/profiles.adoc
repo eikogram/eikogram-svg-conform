@@ -577,42 +577,10 @@ remediations:
 
 == Custom Profiles
 
-You can create custom profiles by defining YAML configuration files:
-
-[source,yaml]
-----
-# config/profiles/my_profile.yml
-profile:
-  name: "My Custom Profile"
-  description: "Custom SVG profile for my organization"
-  import: "base"  # Optional: inherit from another profile
-
-requirements:
-  - type: "NamespaceRequirement"
-    id: "svg_namespace"
-    description: "Ensure proper SVG namespace"
-    config:
-      required_namespace: "http://www.w3.org/2000/svg"
-
-  - type: "ViewboxRequiredRequirement"
-    id: "viewbox_required"
-    description: "Require viewBox attribute"
-
-  - type: "NoExternalCssRequirement"
-    id: "no_external_css"
-    description: "Prevent external CSS references"
-
-remediations:
-  - type: "NamespaceRemediationAction"
-    id: "fix_namespace"
-    description: "Add missing SVG namespace"
-    targets: ["svg_namespace"]
-
-  - type: "ViewboxRemediationAction"
-    id: "fix_viewbox"
-    description: "Add missing viewBox attribute"
-    targets: ["viewbox_required"]
-----
+Custom profiles are YAML files of requirements and remediations. See
+link:profile_authoring.adoc[the profile authoring guide] for the file
+structure, import and overriding, citations, the coverage matrix and
+validating a sample. The spec suite runs every example in that guide.
 
 === Profile Loading
 
@@ -622,10 +590,10 @@ Profiles can be loaded in several ways:
 [source,ruby]
 ----
 # Load built-in profile by symbol
-profile = SvgConform::Profile.load(:svg_1_2_rfc)
+profile = SvgConform::Profiles.get(:svg_1_2_rfc)
 
 # Load built-in profile by string
-profile = SvgConform::Profile.load("base")
+profile = SvgConform::Profiles.get("base")
 ----
 
 **From file**:
@@ -653,13 +621,11 @@ profile = SvgConform::Profile.new(
 
 === Profile Validation
 
-Profiles are validated when loaded to ensure:
-
-* All referenced requirement classes exist
-* All referenced remediation classes exist
-* Remediation targets reference valid requirement IDs
-* Configuration parameters are valid for each component
-* No circular dependencies in profile inheritance
+Loading a profile maps each requirement and remediation `type` to its class,
+so a `type` with no class cannot be loaded. Loading does not check that
+remediation `targets` name existing requirement ids, and it does not resolve
+`import`. See
+link:profile_authoring.adoc#import[the guide's import section].
 
 == Best Practices
 

@@ -1,0 +1,214 @@
+= Profile authoring guide
+:toc:
+:toclevels: 3
+
+This guide shows how to write an SVG profile, load it, read its coverage and
+validate a sample with it.
+
+Every example block carries an `id=` attribute. The spec in
+`spec/svg_conform/docs/profile_authoring_spec.rb` extracts each YAML example,
+loads it with `SvgConform::Profile.load_from_file`, validates a sample SVG and
+asserts the outcome stated next to the example. It also runs each Ruby example.
+If an example here stops working, that spec fails.
+
+For the built-in profiles see link:profiles.adoc[Profiles].
+
+== Profile structure
+
+A profile is a YAML file with these top-level keys:
+
+`name`:: Profile name. Used as the profile id in diagnostics.
+`description`:: Free text.
+`import`:: Name of another profile. See <<import>>.
+`specification_uri`, `specification_label`:: The specification the profile
+implements. See <<citations>>.
+`requirements`:: The checks validation runs, in order.
+`remediations`:: The fixes that apply when a requirement fails.
+
+Each requirement has an `id` (unique inside the profile), a `type` (the class
+name under `SvgConform::Requirements`, such as `ViewboxRequiredRequirement`) and
+a `description`. Other keys are configuration for that class. For example,
+`ColorRestrictionsRequirement` takes `mode` and `allowed_colors`. The class map
+is built from the files in `lib/svg_conform/requirements/`, so an unknown
+`type` cannot be loaded.
+
+[source,yaml,id=minimal_profile]
+----
+name: "example-minimal"
+description: "viewBox required, black and white only"
+specification_uri: "https://example.org/svg-house-style"
+specification_label: "Example house style"
+
+requirements:
+  - id: "viewbox_required"
+    type: "ViewboxRequiredRequirement"
+    description: "The root svg must have a viewBox"
+    citation_uri: "https://example.org/svg-house-style#viewbox"
+    citation_label: "House style, viewBox"
+
+  - id: "colors"
+    type: "ColorRestrictionsRequirement"
+    description: "Only black and white"
+    mode: "black_white_only"
+
+remediations:
+  - id: "fix_viewbox"
+    type: "ViewboxRemediation"
+    description: "Add a viewBox derived from width and height"
+    targets: ["viewbox_required"]
+----
+
+Outcome: an SVG with no `viewBox` and a `fill="red"` shape is invalid and fails
+`viewbox_required` and `colors`. An SVG with a `viewBox` and only black or
+white fills is valid.
+
+== Choosing requirements
+
+Pick one requirement per concern. See link:requirements.adoc[Requirements] for
+the available types and their options. Order matters when one requirement
+collects data for another (for example `IdCollectionRequirement` runs before
+the requirements that read the collected ids).
+
+== Linking remediations through targets
+
+A remediation's `targets` lists requirement ids. The remediation runs only when
+one of those requirements failed. The `type` is a class name under
+`SvgConform::Remediations` (`ViewboxRemediation`, `NamespaceRemediation`,
+`NoExternalCssRemediation`, and so on). Remediations run in DOM mode, so they
+apply only when fixes are requested; validation itself is always SAX.
+
+In `minimal_profile`, `fix_viewbox` targets `viewbox_required`. The diagnostic
+for a `viewbox_required` failure carries the remediation hint
+(`Add missing viewBox attribute`, which comes from the remediation class, not
+from the YAML `description`).
+
+[#import]
+== Import and overriding imported requirements
+
+A profile may name another profile in `import`, as the built-in
+`metanorma-sample` does with `base`. The key is stored on the loaded profile
+(`profile.import`), but `Profile.load_from_file` does not resolve it: the
+requirements and remediations of the imported profile are not added. A profile
+that only says `import: "base"` has only the requirements it lists itself.
+
+To inherit and override, compose in Ruby. Load the base, then for each
+requirement or remediation in your overlay, remove the one with the same id and
+add yours. Because `Profiles.get` returns a cached instance, load the base with
+`load_from_file` when you intend to change it.
+
+The overlay is a normal profile file:
+
+[source,yaml,id=colors_overlay]
+----
+name: "example-overlay"
+description: "Allows red in addition to black and white"
+import: "base"
+
+requirements:
+  - id: "colors"
+    type: "ColorRestrictionsRequirement"
+    description: "Black, white and red"
+    allowed_colors: ["black", "white", "red", "none"]
+----
+
+Outcome: on its own it is valid for an SVG with a red fill, because the only
+requirement it lists allows red.
+
+Composing it onto `base`:
+
+[source,ruby,id=compose_with_base]
+----
+base_path = File.join(SvgConform::Profile::PROFILES_DIR, "base.yml")
+composed = SvgConform::Profile.load_from_file(base_path)
+overlay = SvgConform::Profile.load_from_file(overlay_path)
+
+overlay.requirements.each do |requirement|
+  composed.remove_requirement(requirement.id)
+  composed.add_requirement(requirement)
+end
+overlay.remediations&.each do |remediation|
+  composed.remove_remediation(remediation.id)
+  composed.add_remediation(remediation)
+end
+composed.name = overlay.name
+----
+
+Outcome: `composed` holds the `base` requirements (`namespace`,
+`viewbox_required`, `namespace_attributes`) plus `colors`. An SVG with a
+namespace, a `viewBox` and a red fill is valid against it.
+
+[#citations]
+== Citations
+
+Citations tie a diagnostic to the text it enforces. They become
+`LensCore::Citation` entries in the report from
+`ValidationResult#to_lens_core_report`:
+
+* `specification_uri` and `specification_label` on the profile become the
+  report's `profile.citations`.
+* `citation_uri` and `citation_label` on a requirement become the `citations`
+  of every diagnostic that requirement raises.
+
+A citation without a URI is omitted. The label is optional.
+
+[source,ruby,id=read_citations]
+----
+result = SvgConform::Validator.new.validate(svg_content, profile: profile)
+report = result.to_lens_core_report.to_h
+
+profile_citations = report["profile"]["citations"]
+diagnostic_citations = report["diagnostics"].first["citations"]
+----
+
+Outcome: for `minimal_profile` and an SVG with no `viewBox`,
+`profile_citations` is `[{"uri" => "https://example.org/svg-house-style",
+"label" => "Example house style"}]` and `diagnostic_citations` is
+`[{"uri" => "https://example.org/svg-house-style#viewbox", "label" => "House
+style, viewBox"}]`. The report needs the optional `lens_core` gem.
+
+== Loading a profile
+
+[source,ruby,id=load_profile]
+----
+profile = SvgConform::Profile.load_from_file(profile_path)
+profile.name               # => "example-minimal"
+profile.requirement_count  # => 2
+----
+
+A profile can live anywhere. A consumer ships its operative profile in its own
+repository and loads it by path; nothing has to be added to the gem's
+`config/profiles/` directory. Pass the loaded object to the validator:
+`SvgConform::Validator.new.validate(svg, profile: profile)`.
+
+== Reading the coverage matrix
+
+`Profile#coverage_matrix` lists, in profile order, the requirements validation
+runs and the names each covers:
+
+[source,ruby,id=read_coverage]
+----
+matrix = profile.coverage_matrix
+matrix.keys                             # => ["viewbox_required", "colors"]
+matrix["colors"][:type]                 # => "ColorRestrictionsRequirement"
+matrix["colors"][:coverage][:scope]     # => "document"
+----
+
+Each entry has the requirement `type` and a `coverage` hash with `elements`,
+`attributes`, `attribute_patterns` and `scope`. A requirement that does not
+declare specific names reports `scope: "document"` and empty lists.
+
+== Validating a sample
+
+[source,ruby,id=validate_sample]
+----
+result = SvgConform::Validator.new.validate(svg_content, profile: profile)
+result.valid?                                         # => false
+result.errors.map(&:requirement_id).uniq              # => ["viewbox_required", "colors"]
+----
+
+Outcome for `minimal_profile`, with an SVG that has no `viewBox` and a red
+fill: `valid?` is `false` and the failing requirement ids are
+`viewbox_required` and `colors`.
+
+Test your profile the same way this guide is tested: keep a passing sample and
+a failing sample per requirement and assert the failing requirement ids.
