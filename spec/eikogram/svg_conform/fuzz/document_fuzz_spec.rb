@@ -60,6 +60,23 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
       end.to raise_error(SvgFuzz::WorkerError, /memory limit: peak RSS .* exceeds 1 bytes/)
     end
 
+    it "gives each Linux worker the full address-space budget above its inherited mappings" do
+      skip "the address-space ceiling is Linux-only" unless RUBY_PLATFORM.include?("linux")
+
+      SvgFuzz::Worker.run("address space budget") do
+        headroom = Process.getrlimit(:AS).first - SvgFuzz::Worker.mapped_bytes
+        expect(headroom).to be > SvgFuzz::Worker::ADDRESS_SPACE_LIMIT / 2
+      end
+    end
+
+    it "stops a Linux worker allocating past the address-space budget" do
+      skip "the address-space ceiling is Linux-only" unless RUBY_PLATFORM.include?("linux")
+
+      expect do
+        SvgFuzz::Worker.run("address space ceiling") { "x" * (2 * SvgFuzz::Worker::ADDRESS_SPACE_LIMIT) }
+      end.to raise_error(SvgFuzz::WorkerError, /address space ceiling: .*(NoMemoryError|ENOMEM).*address space \d+ bytes mapped/)
+    end
+
     it "kills and reaps a worker exceeding the wall-clock budget" do
       stub_const("SvgFuzz::Worker::TIME_LIMIT", 0.1)
 

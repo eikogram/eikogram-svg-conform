@@ -80,7 +80,7 @@ module SvgFuzz
   class WorkerError < StandardError; end
 
   # A parent-side watchdog also catches native hangs, aborts and stack overflows.
-  # Linux additionally has an address-space ceiling; both platforms assert peak
+  # Linux additionally caps new address space; both platforms assert peak
   # resident memory for each fresh worker, including input construction.
   class Worker
     MEMORY_LIMIT = 256 * 1024 * 1024
@@ -93,7 +93,9 @@ module SvgFuzz
         { peak_bytes: ResourceUsage.peak_bytes }
       rescue Exception => e # rubocop:disable Lint/RescueException
         # Transport failures, including fatal Ruby errors, to the parent.
-        { error: "#{e.class}: #{e.message}", backtrace: e.backtrace }
+        message = "#{e.class}: #{e.message}"
+        message += " (#{address_space_usage})" if e.is_a?(NoMemoryError) || e.is_a?(Errno::ENOMEM)
+        { error: message, backtrace: e.backtrace }
       end
       writer.write(JSON.generate(result))
       writer.close
@@ -113,13 +115,34 @@ module SvgFuzz
       abort "Worker did not reach #{context}"
     end
 
+    # Virtual address space mapped by this process (Linux only), or nil.
+    def self.mapped_bytes
+      status = File.read("/proc/self/status")[/^VmSize:\s+(\d+) kB/, 1]
+      status && (Integer(status, 10) * 1024)
+    rescue SystemCallError
+      nil
+    end
+
+    def self.address_space_usage
+      limit = Process.getrlimit(:AS).first if Process.const_defined?(:RLIMIT_AS)
+      "address space #{mapped_bytes.inspect} bytes mapped, limit #{limit.inspect}"
+    end
+
+    # The fork inherits every mapping of the parent (Ruby, native parser
+    # libraries, their allocator reservations), so the ceiling counts from
+    # what is already mapped: each worker gets the same budget of new
+    # address space however much the spec process has mapped so far.
+    def self.address_space_ceiling
+      ADDRESS_SPACE_LIMIT + (mapped_bytes || 0)
+    end
+
     def self.start_worker(context, reader, writer, &block)
       return spawn_example(context, writer) unless Process.respond_to?(:fork)
 
       Process.fork do
         reader.close
         Process.setrlimit(:CORE, 0)
-        Process.setrlimit(:AS, ADDRESS_SPACE_LIMIT) if RUBY_PLATFORM.include?("linux")
+        Process.setrlimit(:AS, address_space_ceiling) if RUBY_PLATFORM.include?("linux")
         report(writer, &block)
       end
     end
