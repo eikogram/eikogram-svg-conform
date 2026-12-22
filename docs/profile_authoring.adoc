@@ -6,7 +6,7 @@ This guide shows how to write an SVG profile, load it, read its coverage and
 validate a sample with it.
 
 Every example block carries an `id=` attribute. The spec in
-`spec/svg_conform/docs/profile_authoring_spec.rb` extracts each YAML example,
+`spec/eikogram/svg_conform/docs/profile_authoring_spec.rb` extracts each YAML example,
 loads it with `Eikogram::SvgConform::Profile.load_from_file`, validates a sample SVG and
 asserts the outcome stated next to the example. It also runs each Ruby example.
 If an example here stops working, that spec fails.

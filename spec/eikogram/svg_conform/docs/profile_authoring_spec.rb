@@ -6,7 +6,7 @@ require "tmpdir"
 # Executes every example in docs/profile_authoring.adoc. Examples are blocks
 # written as `[source,yaml,id=name]` or `[source,ruby,id=name]`.
 PROFILE_GUIDE_EXAMPLES = File.read(
-  File.expand_path("../../../docs/profile_authoring.adoc", __dir__),
+  File.expand_path("../../../../docs/profile_authoring.adoc", __dir__),
 ).scan(/^\[source,(yaml|ruby),id=(\w+)\]\n----\n(.*?)\n----$/m)
   .map { |lang, id, body| { lang: lang, id: id, body: body } }.freeze
 
@@ -62,7 +62,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
         .map { |path| File.basename(path, ".yml") }
     end
     let(:guide_text) do
-      File.read(File.expand_path("../../../docs/profile_authoring.adoc",
+      File.read(File.expand_path("../../../../docs/profile_authoring.adoc",
                                  __dir__))
     end
 
