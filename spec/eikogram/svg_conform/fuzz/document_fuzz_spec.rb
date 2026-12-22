@@ -401,6 +401,20 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
         expect(text).to eq("before#{'&' * 4086}after")
       end
 
+      it "parses the output-control input inside the resource worker" do
+        # The same input under the worker's rlimits and peak-RSS budget. It
+        # has no internal entities, only predefined references, so the
+        # parser has nothing to expand: the 4097 bytes come through intact,
+        # and a memory failure here is the worker's budget, not expansion.
+        report = SvgFuzz::Worker.run("#{parser} output control in worker") do
+          text = parsed_title_text(parser, "<svg><title>before#{'&amp;' * 4086}after</title></svg>")
+
+          expect(text).to eq("before#{'&' * 4086}after")
+        end
+
+        expect(report.fetch("peak_bytes")).to be <= SvgFuzz::Worker::MEMORY_LIMIT
+      end
+
       it "bounds repeated internal references" do
         SvgFuzz::Worker.run("#{parser} repeated references") do
           expect_bounded_entity(parser, '<!ENTITY label "example">', "&label;" * 32)
