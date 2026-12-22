@@ -57,7 +57,10 @@ module Eikogram
           element_name = node_or_element.name
 
           # Check color-related attributes
-          COLOR_PROPERTIES.each do |attr_name|
+          color_attributes = %w[fill stroke color stop-color flood-color
+                                lighting-color]
+
+          color_attributes.each do |attr_name|
             value = get_attribute(node_or_element, attr_name)
             next if value.nil? || value.empty?
 
@@ -81,7 +84,10 @@ module Eikogram
           return unless style_value
 
           styles = parse_style(style_value)
-          COLOR_PROPERTIES.each do |prop|
+          color_properties = %w[fill stroke color stop-color flood-color
+                                lighting-color]
+
+          color_properties.each do |prop|
             value = styles[prop]
             next if value.nil? || value.empty?
 
