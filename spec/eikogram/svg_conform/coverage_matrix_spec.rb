@@ -45,12 +45,17 @@ RSpec.describe Eikogram::SvgConform::CoverageMatrix do
     end
 
     it "reports document scope for a requirement without a coverage override" do
-      profile = Eikogram::SvgConform::Profiles.get(:svg_1_2_rfc)
+      # A spec-local class, so no shipped requirement gaining an override
+      # can change what this example checks.
+      requirement_class = Class.new(Eikogram::SvgConform::Requirements::BaseRequirement)
+      profile = Eikogram::SvgConform::Profile.new(
+        name: "no-override", requirements: [requirement_class.new(id: "plain")],
+      )
 
-      expect(profile.coverage_matrix.fetch("id_references")).to eq(
-        type: "IdReferenceRequirement",
-        coverage: { elements: [], attributes: [], attribute_patterns: [],
-                    scope: "document" },
+      expect(requirement_class.instance_method(:coverage).owner)
+        .to eq(Eikogram::SvgConform::Requirements::BaseRequirement)
+      expect(profile.coverage_matrix.fetch("plain").fetch(:coverage)).to eq(
+        elements: [], attributes: [], attribute_patterns: [], scope: "document",
       )
     end
 
