@@ -374,6 +374,16 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
         end.to raise_error(SvgFuzz::WorkerError, /entity output exceeded 4096 bytes with 4097 bytes/)
       end
 
+      it "parses the output-control input outside the resource worker" do
+        # Same input as the control above, without the worker's rlimits: if
+        # this passes where the control fails, the worker's address-space
+        # ceiling (not the parser) is what runs out first.
+        text = parsed_title_text(parser, "<svg><title>before#{'&amp;' * 4086}after</title></svg>")
+
+        expect(text.bytesize).to eq(4097)
+        expect(text).to eq("before#{'&' * 4086}after")
+      end
+
       it "bounds repeated internal references" do
         SvgFuzz::Worker.run("#{parser} repeated references") do
           expect_bounded_entity(parser, '<!ENTITY label "example">', "&label;" * 32)
@@ -473,6 +483,23 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
     end
     expect(fixed_text).to eq(text) if parser == described_class
     expect([text, *diagnostics].join).not_to include(marker) if marker
+  end
+
+  def parsed_title_text(parser, xml)
+    return described_class.from_content(xml).root.text if parser == described_class
+
+    text = +""
+    allow(Eikogram::SvgConform::SaxValidationHandler).to receive(:new).and_wrap_original do |build, *args, **kwargs|
+      handler = build.call(*args, **kwargs)
+      allow(handler).to receive(:characters).and_wrap_original do |callback, chunk|
+        text << chunk
+        callback.call(chunk)
+      end
+      handler
+    end
+    result = parse(xml, parser)
+    expect(result.errors).to be_empty
+    text
   end
 
   def validate_attribute(parser, attribute, size)
