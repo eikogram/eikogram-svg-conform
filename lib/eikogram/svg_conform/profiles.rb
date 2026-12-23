@@ -4,6 +4,10 @@ require_relative "profile"
 
 module Eikogram
   module SvgConform
+    # The profile registry. Profiles are BUILT per Ractor (context): the
+    # requirement objects memoize while validating, and the YAML -> model
+    # step (lutaml-model) is not yet Ractor-safe, so a shared frozen table is
+    # not possible yet. Only the profile SOURCE is global read-only content.
     module Profiles
       # Per-Ractor profile cache. A class variable is state on the class
       # object and raises Ractor::IsolationError from a worker Ractor.

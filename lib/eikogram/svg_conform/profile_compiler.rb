@@ -7,11 +7,17 @@ module Eikogram
     # Compiles and prepares SVG validation profiles
     # Centralizes profile loading logic for better separation of concerns
     class ProfileCompiler
-      @compile_cache = {}
-      @compile_mutex = Mutex.new
-
+      # The compile memo is CONTEXT: per Ractor, never shared (a class ivar
+      # raises Ractor::IsolationError in a worker Ractor). The shareable
+      # read-only registry is Profiles::TABLE.
       class << self
-        attr_reader :compile_cache, :compile_mutex
+        def compile_cache
+          ractor_store[:profile_compiler_compile_cache] ||= {}
+        end
+
+        def compile_mutex
+          ractor_store[:profile_compiler_compile_mutex] ||= Mutex.new
+        end
 
         # Compile a profile by name
         # Returns a cached profile if already compiled
@@ -55,6 +61,10 @@ module Eikogram
         end
 
         private
+
+        def ractor_store
+          Ractor.current.respond_to?(:[]) ? Ractor.current : Thread.current
+        end
 
         # Load profile from profiles directory
         def load_profile(profile_name)

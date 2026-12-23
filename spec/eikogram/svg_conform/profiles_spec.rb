@@ -3,8 +3,8 @@
 require "spec_helper"
 
 RSpec.describe Eikogram::SvgConform::Profiles do
-  # A Ractor.new block cannot reference the example's context, so the
-  # constant is spelled out inside the block.
+  # A Ractor.new block cannot reference the example context, so the constant
+  # is spelled out inside the block.
   # rubocop:disable RSpec/DescribedClass
   it "lists profiles and clears the cache in a non-main Ractor" do
     available = Ractor.new do
@@ -26,6 +26,12 @@ RSpec.describe Eikogram::SvgConform::Profiles do
 
     expect(ids[0]).to eq(ids[1])
     expect(ids[0]).not_to eq(main_id)
+  end
+
+  # Context: Profile objects are built per Ractor (they memoize during
+  # validation), and the frozen PROFILES_DIR constant lets the listing run.
+  it "freezes the profile source directory so it is shareable" do
+    expect(Eikogram::SvgConform::Profile::PROFILES_DIR).to be_frozen
   end
   # rubocop:enable RSpec/DescribedClass
 end
