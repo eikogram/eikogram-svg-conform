@@ -43,6 +43,14 @@ module Eikogram
           end
         end
 
+        def coverage
+          super.merge(
+            elements: ["style"],
+            attributes: %w[href xlink:href style] + URL_ATTRIBUTES,
+            scope: "external-resources",
+          )
+        end
+
         def needs_deferred_validation?
           true
         end

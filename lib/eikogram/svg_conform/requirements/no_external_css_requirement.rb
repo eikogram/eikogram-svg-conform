@@ -36,6 +36,19 @@ module Eikogram
           # No instance state - validation state stored in context
         end
 
+        def coverage
+          elements = []
+          attributes = []
+          elements << "style" if check_style_elements
+          attributes << "style" if check_style_attributes
+          if check_link_elements
+            elements << "link"
+            attributes.push("rel", "href")
+          end
+          super.merge(elements: elements, attributes: attributes.uniq,
+                      scope: "external-resources")
+        end
+
         def check(node, context)
           return unless element?(node)
 
