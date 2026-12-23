@@ -175,6 +175,11 @@ module Eikogram
         return if @source_validated
 
         @source_validated = true
+        # Source requirements match regexes against the raw source, which
+        # raises on invalid UTF-8; the parse error reported for that input
+        # already fails the run.
+        return if @source.is_a?(String) && !@source.valid_encoding?
+
         @requirements.each do |req|
           req.validate_source(@source, @context)
         end
