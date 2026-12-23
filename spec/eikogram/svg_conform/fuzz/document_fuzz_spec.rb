@@ -60,6 +60,23 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
       end.to raise_error(SvgFuzz::WorkerError, /memory limit: peak RSS .* exceeds 1 bytes/)
     end
 
+    it "gives each Linux worker the full address-space budget above its inherited mappings" do
+      skip "the address-space ceiling is Linux-only" unless RUBY_PLATFORM.include?("linux")
+
+      SvgFuzz::Worker.run("address space budget") do
+        headroom = Process.getrlimit(:AS).first - SvgFuzz::Worker.mapped_bytes
+        expect(headroom).to be > SvgFuzz::Worker::ADDRESS_SPACE_LIMIT / 2
+      end
+    end
+
+    it "stops a Linux worker allocating past the address-space budget" do
+      skip "the address-space ceiling is Linux-only" unless RUBY_PLATFORM.include?("linux")
+
+      expect do
+        SvgFuzz::Worker.run("address space ceiling") { "x" * (2 * SvgFuzz::Worker::ADDRESS_SPACE_LIMIT) }
+      end.to raise_error(SvgFuzz::WorkerError, /address space ceiling: .*(NoMemoryError|ENOMEM).*address space \d+ bytes mapped/)
+    end
+
     it "kills and reaps a worker exceeding the wall-clock budget" do
       stub_const("SvgFuzz::Worker::TIME_LIMIT", 0.1)
 
@@ -374,6 +391,30 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
         end.to raise_error(SvgFuzz::WorkerError, /entity output exceeded 4096 bytes with 4097 bytes/)
       end
 
+      it "parses the output-control input outside the resource worker" do
+        # Same input as the control above, without the worker's rlimits: if
+        # this passes where the control fails, the worker's address-space
+        # ceiling (not the parser) is what runs out first.
+        text = parsed_title_text(parser, "<svg><title>before#{'&amp;' * 4086}after</title></svg>")
+
+        expect(text.bytesize).to eq(4097)
+        expect(text).to eq("before#{'&' * 4086}after")
+      end
+
+      it "parses the output-control input inside the resource worker" do
+        # The same input under the worker's rlimits and peak-RSS budget. It
+        # has no internal entities, only predefined references, so the
+        # parser has nothing to expand: the 4097 bytes come through intact,
+        # and a memory failure here is the worker's budget, not expansion.
+        report = SvgFuzz::Worker.run("#{parser} output control in worker") do
+          text = parsed_title_text(parser, "<svg><title>before#{'&amp;' * 4086}after</title></svg>")
+
+          expect(text).to eq("before#{'&' * 4086}after")
+        end
+
+        expect(report.fetch("peak_bytes")).to be <= SvgFuzz::Worker::MEMORY_LIMIT
+      end
+
       it "bounds repeated internal references" do
         SvgFuzz::Worker.run("#{parser} repeated references") do
           expect_bounded_entity(parser, '<!ENTITY label "example">', "&label;" * 32)
@@ -473,6 +514,23 @@ RSpec.describe Eikogram::SvgConform::Document do # rubocop:disable RSpec/SpecFil
     end
     expect(fixed_text).to eq(text) if parser == described_class
     expect([text, *diagnostics].join).not_to include(marker) if marker
+  end
+
+  def parsed_title_text(parser, xml)
+    return described_class.from_content(xml).root.text if parser == described_class
+
+    text = +""
+    allow(Eikogram::SvgConform::SaxValidationHandler).to receive(:new).and_wrap_original do |build, *args, **kwargs|
+      handler = build.call(*args, **kwargs)
+      allow(handler).to receive(:characters).and_wrap_original do |callback, chunk|
+        text << chunk
+        callback.call(chunk)
+      end
+      handler
+    end
+    result = parse(xml, parser)
+    expect(result.errors).to be_empty
+    text
   end
 
   def validate_attribute(parser, attribute, size)
