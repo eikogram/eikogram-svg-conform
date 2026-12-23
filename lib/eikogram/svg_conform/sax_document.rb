@@ -31,6 +31,17 @@ module Eikogram
           profile, source: @content, source_path: @file_path,
                    source_serialized: @source_serialized
         )
+
+        # The native SAX parser is fed raw bytes; whether invalid UTF-8 raises
+        # from its callbacks is Ruby-version dependent (Ruby 4.1 parses it
+        # silently). Reject it here so every Ruby reports the same parse error.
+        if @content.is_a?(String) && !@content.valid_encoding?
+          handler.add_parse_error(
+            ArgumentError.new("invalid byte sequence in #{@content.encoding}"),
+          )
+          return handler.result
+        end
+
         parser = Leptris::XML::SAX::Parser.new(handler)
 
         begin
