@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe Eikogram::SvgConform::Profiles do
+  # A Ractor.new block cannot reference the example's context, so the
+  # constant is spelled out inside the block.
+  # rubocop:disable RSpec/DescribedClass
+  it "lists profiles and clears the cache in a non-main Ractor" do
+    available = Ractor.new do
+      names = Eikogram::SvgConform::Profiles.available_profiles
+      Eikogram::SvgConform::Profiles.clear_cache!
+      names.include?(:svg_1_2_rfc)
+    end.value
+
+    expect(available).to be(true)
+  end
+
+  it "keeps the cache per Ractor (class variables are shared class state)" do
+    described_class.clear_cache!
+    main_id = described_class.cache.object_id
+    ids = Ractor.new do
+      [Eikogram::SvgConform::Profiles.cache.object_id,
+       Eikogram::SvgConform::Profiles.cache.object_id]
+    end.value
+
+    expect(ids[0]).to eq(ids[1])
+    expect(ids[0]).not_to eq(main_id)
+  end
+  # rubocop:enable RSpec/DescribedClass
+end

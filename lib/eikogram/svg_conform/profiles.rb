@@ -5,7 +5,14 @@ require_relative "profile"
 module Eikogram
   module SvgConform
     module Profiles
-      @@cache = {}
+      # Per-Ractor profile cache. A class variable is state on the class
+      # object and raises Ractor::IsolationError from a worker Ractor.
+      # Ractor.current[] (Ruby 3.4+) is Ractor-local and shared by the
+      # Ractor's fibers; Thread.current[] is the pre-3.4 fallback.
+      def self.cache
+        store = Ractor.current.respond_to?(:[]) ? Ractor.current : Thread.current
+        store[:eikogram_svg_conform_profiles] ||= {}
+      end
 
       def self.get(profile_id)
         case profile_id
@@ -19,7 +26,7 @@ module Eikogram
       end
 
       def self.available_profiles
-        return @@cache.keys.map(&:to_sym) if @@cache.any?
+        return cache.keys.map(&:to_sym) if cache.any?
 
         profile_files = Dir.glob(File.join(Profile::PROFILES_DIR, "*.yml"))
         profile_files.map { |file| File.basename(file, ".yml").to_sym }
@@ -34,11 +41,11 @@ module Eikogram
       end
 
       def self.clear_cache!
-        @@cache.clear
+        cache.clear
       end
 
       def self.load_profile(profile_name)
-        return @@cache[profile_name] if @@cache[profile_name]
+        return cache[profile_name] if cache[profile_name]
 
         profile_file = File.join(Profile::PROFILES_DIR, "#{profile_name}.yml")
 
@@ -49,7 +56,7 @@ module Eikogram
 
         begin
           profile = Profile.load_from_file(profile_file)
-          @@cache[profile_name] = profile
+          cache[profile_name] = profile
           profile
           # rescue => e
           #   raise e
