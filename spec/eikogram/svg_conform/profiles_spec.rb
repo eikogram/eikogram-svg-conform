@@ -7,11 +7,11 @@ RSpec.describe Eikogram::SvgConform::Profiles do
   # is spelled out inside the block.
   # rubocop:disable RSpec/DescribedClass
   it "lists profiles and clears the cache in a non-main Ractor" do
-    available = Ractor.new do
+    available = ractor_result(Ractor.new do
       names = Eikogram::SvgConform::Profiles.available_profiles
       Eikogram::SvgConform::Profiles.clear_cache!
       names.include?(:svg_1_2_rfc)
-    end.value
+    end)
 
     expect(available).to be(true)
   end
@@ -19,10 +19,10 @@ RSpec.describe Eikogram::SvgConform::Profiles do
   it "keeps the cache per Ractor (class variables are shared class state)" do
     described_class.clear_cache!
     main_id = described_class.cache.object_id
-    ids = Ractor.new do
+    ids = ractor_result(Ractor.new do
       [Eikogram::SvgConform::Profiles.cache.object_id,
        Eikogram::SvgConform::Profiles.cache.object_id]
-    end.value
+    end)
 
     expect(ids[0]).to eq(ids[1])
     expect(ids[0]).not_to eq(main_id)
