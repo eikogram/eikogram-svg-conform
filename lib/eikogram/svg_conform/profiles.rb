@@ -18,6 +18,15 @@ module Eikogram
         store[:eikogram_svg_conform_profiles] ||= {}
       end
 
+      # GLOBAL READ-ONLY: the shipped profile names, the same in every Ractor.
+      # Listed once while the main Ractor loads this file, so a worker Ractor
+      # only reads the frozen table — a Dir.glob inside a worker Ractor hangs
+      # on Windows with Ruby 4.0.
+      PROFILE_NAMES = Ractor.make_shareable(
+        Dir.glob(File.join(Profile::PROFILES_DIR, "*.yml"))
+          .map { |file| File.basename(file, ".yml").to_sym },
+      )
+
       def self.get(profile_id)
         case profile_id
         when Symbol, String
@@ -32,8 +41,7 @@ module Eikogram
       def self.available_profiles
         return cache.keys.map(&:to_sym) if cache.any?
 
-        profile_files = Dir.glob(File.join(Profile::PROFILES_DIR, "*.yml"))
-        profile_files.map { |file| File.basename(file, ".yml").to_sym }
+        PROFILE_NAMES
       end
 
       def self.load(profile_name)

@@ -29,9 +29,11 @@ RSpec.describe Eikogram::SvgConform::Profiles do
   end
 
   # Context: Profile objects are built per Ractor (they memoize during
-  # validation), and the frozen PROFILES_DIR constant lets the listing run.
-  it "freezes the profile source directory so it is shareable" do
+  # validation); the global read-only content — the source directory and the
+  # shipped profile-name table — is frozen and shareable.
+  it "freezes the profile source directory and name table so they are shareable" do
     expect(Eikogram::SvgConform::Profile::PROFILES_DIR).to be_frozen
+    expect(Ractor.shareable?(Eikogram::SvgConform::Profiles::PROFILE_NAMES)).to be(true)
   end
   # rubocop:enable RSpec/DescribedClass
 end
