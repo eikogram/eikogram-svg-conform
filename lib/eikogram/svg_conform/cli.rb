@@ -17,10 +17,10 @@ module Eikogram
         true
       end
 
-      # Use strict mode to catch unknown options at parse time rather than runtime
-      def self.check_unknown_options?(*)
-        true
-      end
+      # Use strict mode to catch unknown options at parse time rather than runtime.
+      # Thor's own predicate returns false for subcommands, so their options
+      # (e.g. `svgcheck generate --mode both`) are parsed by the subcommand.
+      check_unknown_options!
 
       def initialize(*args)
         super
