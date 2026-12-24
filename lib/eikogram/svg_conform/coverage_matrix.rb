@@ -20,17 +20,18 @@ module Eikogram
         profiles = Profiles::PROFILE_NAMES.sort.to_h do |name|
           path = File.join(Profile::PROFILES_DIR, "#{name}.yml")
           matrix = Profile.load_from_file(path).coverage_matrix
-          [name.to_s, { "summary" => counters(matrix), "matrix" => report_matrix(matrix) }]
+          summary = counters(matrix).transform_keys(&:to_s)
+          [name.to_s, { "summary" => summary, "matrix" => report_matrix(matrix) }]
         end
 
-        YAML.dump({ "version" => VERSION, "profiles" => profiles }, stringify_names: true)
+        YAML.dump({ "version" => VERSION, "profiles" => profiles })
       end
 
       def self.report_matrix(matrix)
         matrix.sort.to_h do |id, entry|
           # Shared arrays (e.g. ID references) would emit cross-profile YAML aliases.
-          coverage = entry.fetch(:coverage).transform_values(&:dup)
-          [id, { type: entry.fetch(:type), coverage: coverage }]
+          coverage = entry.fetch(:coverage).to_h { |key, value| [key.to_s, value.dup] }
+          [id.to_s, { "type" => entry.fetch(:type), "coverage" => coverage }]
         end
       end
       private_class_method :report_matrix

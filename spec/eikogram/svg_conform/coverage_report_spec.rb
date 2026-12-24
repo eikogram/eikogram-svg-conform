@@ -23,6 +23,17 @@ RSpec.describe Eikogram::SvgConform::CoverageMatrix do # rubocop:disable RSpec/S
   end
 
   describe ".report" do
+    it "produces the same safe YAML when Psych ignores stringify_names" do
+      expected = described_class.report
+      allow(YAML).to receive(:dump).and_wrap_original do |dump, data, **_options|
+        dump.call(data)
+      end
+
+      report = described_class.report
+      expect(YAML.safe_load(report)).to eq(YAML.safe_load(expected))
+      expect(report).to eq(expected)
+    end
+
     it "matches the committed report for the current gem version" do
       path = File.expand_path("../../../data/coverage/profiles.yml", __dir__)
       report = described_class.report
