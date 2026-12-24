@@ -204,7 +204,7 @@ RSpec.describe "docs/profile_authoring.adoc" do # rubocop:disable RSpec/Describe
 
       expect(matrix.keys).to eq(%w[viewbox_required colors])
       expect(matrix["colors"][:type]).to eq("ColorRestrictionsRequirement")
-      expect(matrix["colors"][:coverage][:scope]).to eq("document")
+      expect(matrix["colors"][:coverage][:scope]).to eq("color-restriction")
     end
 
     it "validate_sample reports the failing requirements" do
