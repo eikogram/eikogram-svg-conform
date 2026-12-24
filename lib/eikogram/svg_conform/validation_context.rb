@@ -117,11 +117,11 @@ module Eikogram
       attr_reader :reference_manifest, :coverage_tally
 
       def record_element(name)
-        return unless defined?(LensCore::Coverage::Tally)
+        return unless @covered_elements
 
         @coverage_tally ||= LensCore::Coverage::Tally.new(unit: "element")
         @coverage_tally.seen(name)
-        @coverage_tally.checked(name)
+        @coverage_tally.checked(name) if @covers_all_elements || @covered_elements.include?(name)
       end
 
       # Delegate error tracking methods to ErrorTracker
@@ -158,6 +158,7 @@ module Eikogram
 
         @fixes = []
         @state_registry = {} # Maps requirement class => state instance
+        prepare_element_coverage if document.nil? && defined?(LensCore::Coverage::Tally)
       end
 
       # Get or create state for a requirement
@@ -277,6 +278,23 @@ module Eikogram
       end
 
       private
+
+      def prepare_element_coverage
+        @covered_elements = Set.new
+        return unless profile
+
+        profile.coverage_matrix.each_value do |entry|
+          elements = entry.fetch(:coverage).fetch(:elements)
+          # An allowlist also checks the names it rejects.
+          if entry[:type] == "AllowedElementsRequirement" ||
+              (entry[:type] == "ForbiddenContentRequirement" && elements.include?("*"))
+            @covers_all_elements = true
+            break
+          end
+
+          @covered_elements.merge(elements)
+        end
+      end
 
       def record_element_finding(issue, severity)
         if @coverage_tally && issue.node.is_a?(ElementProxy)

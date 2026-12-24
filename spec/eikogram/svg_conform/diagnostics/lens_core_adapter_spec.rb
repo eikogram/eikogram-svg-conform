@@ -30,6 +30,16 @@ RSpec.describe Eikogram::SvgConform::Diagnostics::LensCoreAdapter do
   end
 
   describe ".call" do
+    it "reports uncovered elements as seen but unchecked in LensCore and JSON" do
+      svg = '<svg viewBox="0 0 10 10"><circle/></svg>'
+      validation = Eikogram::SvgConform::Validator.new.validate(svg, profile: profile)
+      report = described_class.call(validation)
+
+      expect(report.coverage.counts.fetch("svg")).to include("seen" => 1, "checked" => 1)
+      expect(report.coverage.counts.fetch("circle")).to include("seen" => 1, "checked" => 0)
+      expect(JSON.parse(validation.to_json).fetch("coverage")).to eq(report.coverage.to_h)
+    end
+
     it "reports SAX coverage by element name for a fixture SVG" do
       fixture = File.expand_path("../../../fixtures/diagnostics/external-reference-info.svg",
                                  __dir__)
