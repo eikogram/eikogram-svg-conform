@@ -30,6 +30,25 @@ RSpec.describe Eikogram::SvgConform::Diagnostics::LensCoreAdapter do
   end
 
   describe ".call" do
+    it "counts every element checked by a namespace-only profile, including rejected names" do
+      namespace = Eikogram::SvgConform::Requirements::NamespaceRequirement.new(
+        id: "ns", allowed_namespaces: ["http://www.w3.org/2000/svg"],
+      )
+      namespace_profile = Eikogram::SvgConform::Profile.new(name: "ns", requirements: [namespace])
+      svg = <<~SVG
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://example.com/x" viewBox="0 0 10 10">
+          <circle r="1"/><rect width="1" height="1"/><x:foo/><script/><text>hi</text>
+        </svg>
+      SVG
+      validation = Eikogram::SvgConform::Validator.new.validate(svg, profile: namespace_profile)
+      counts = described_class.call(validation).coverage.counts
+
+      expect(counts.fetch("x:foo")).to include("seen" => 1, "checked" => 1, "errors" => 1)
+      %w[svg circle rect script text].each do |name|
+        expect(counts.fetch(name)).to include("seen" => 1, "checked" => 1, "errors" => 0)
+      end
+    end
+
     it "reports uncovered elements as seen but unchecked in LensCore and JSON" do
       svg = '<svg viewBox="0 0 10 10"><circle/></svg>'
       validation = Eikogram::SvgConform::Validator.new.validate(svg, profile: profile)

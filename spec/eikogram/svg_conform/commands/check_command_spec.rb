@@ -39,18 +39,20 @@ RSpec.describe Eikogram::SvgConform::Commands::Check do
   end
 
   describe "#execute" do
-    it "sums seen and checked separately for a profile without an element allowlist" do
-      Dir.mktmpdir do |directory|
-        files = %w[first.svg second.svg].map do |name|
-          path = File.join(directory, name)
-          File.write(path, valid_svg)
-          path
-        end
+    { "base" => 2, "lucid_fix" => 0 }.each do |profile, checked_rects|
+      it "sums seen and checked counts for #{profile} without an element allowlist" do
+        Dir.mktmpdir do |directory|
+          files = %w[first.svg second.svg].map do |name|
+            path = File.join(directory, name)
+            File.write(path, valid_svg)
+            path
+          end
 
-        report = run_batch(files, directory, profile: "base")
-        counts = report.fetch("coverage").fetch("counts")
-        expect(counts.fetch("svg")).to include("seen" => 2, "checked" => 2)
-        expect(counts.fetch("rect")).to include("seen" => 2, "checked" => 0)
+          report = run_batch(files, directory, profile: profile)
+          counts = report.fetch("coverage").fetch("counts")
+          expect(counts.fetch("svg")).to include("seen" => 2, "checked" => 2)
+          expect(counts.fetch("rect")).to include("seen" => 2, "checked" => checked_rects)
+        end
       end
     end
 

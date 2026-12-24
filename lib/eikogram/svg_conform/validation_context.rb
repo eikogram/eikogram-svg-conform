@@ -284,9 +284,12 @@ module Eikogram
         return unless profile
 
         profile.coverage_matrix.each_value do |entry|
-          elements = entry.fetch(:coverage).fetch(:elements)
-          # An allowlist also checks the names it rejects.
+          coverage = entry.fetch(:coverage)
+          elements = coverage.fetch(:elements)
+          # An allowlist checks rejected names too. An unrestricted namespace
+          # check applies to every element, even with no names listed.
           if entry[:type] == "AllowedElementsRequirement" ||
+              (coverage[:scope] == "element-namespace" && elements.empty?) ||
               (entry[:type] == "ForbiddenContentRequirement" && elements.include?("*"))
             @covers_all_elements = true
             break
