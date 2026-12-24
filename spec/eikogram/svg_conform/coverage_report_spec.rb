@@ -23,9 +23,15 @@ RSpec.describe Eikogram::SvgConform::CoverageMatrix do # rubocop:disable RSpec/S
   end
 
   describe ".report" do
+    it "serializes the release snapshot through YamlIO" do
+      expect(Eikogram::SvgConform::YamlIO).to receive(:dump).and_call_original
+
+      described_class.report
+    end
+
     it "produces the same safe YAML when Psych ignores stringify_names" do
       expected = described_class.report
-      allow(YAML).to receive(:dump).and_wrap_original do |dump, data, **_options|
+      allow(Eikogram::SvgConform::YamlIO).to receive(:dump).and_wrap_original do |dump, data, **_options|
         dump.call(data)
       end
 

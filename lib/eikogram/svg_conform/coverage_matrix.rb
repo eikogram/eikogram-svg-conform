@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "yaml"
-
 module Eikogram
   module SvgConform
     # Declared coverage for individual profiles and the release snapshot.
@@ -24,7 +22,7 @@ module Eikogram
           [name.to_s, { "summary" => summary, "matrix" => report_matrix(matrix) }]
         end
 
-        YAML.dump({ "version" => VERSION, "profiles" => profiles })
+        YamlIO.dump({ "version" => VERSION, "profiles" => profiles })
       end
 
       def self.report_matrix(matrix)
