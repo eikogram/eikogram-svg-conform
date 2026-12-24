@@ -17,9 +17,7 @@ RSpec.describe Eikogram::SvgConform::ValidationContext do
           id: "forbidden", forbidden_elements: ["script"],
         ),
       )
-      profile.requirements.each do |requirement|
-        expect(requirement).to receive(:coverage).once.and_call_original
-      end
+      expect(profile.requirements).to all(receive(:coverage).once.and_call_original)
 
       %w[svg circle script circle].each { |name| context.record_element(name) }
 

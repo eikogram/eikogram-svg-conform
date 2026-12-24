@@ -39,10 +39,12 @@ RSpec.describe Eikogram::SvgConform::Commands::Check do
   end
 
   describe "#execute" do
+    let(:filenames) { %w[first.svg second.svg] }
+
     { "base" => 2, "lucid_fix" => 0 }.each do |profile, checked_rects|
       it "sums seen and checked counts for #{profile} without an element allowlist" do
         Dir.mktmpdir do |directory|
-          files = %w[first.svg second.svg].map do |name|
+          files = filenames.map do |name|
             path = File.join(directory, name)
             File.write(path, valid_svg)
             path
