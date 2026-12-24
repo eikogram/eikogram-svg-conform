@@ -50,13 +50,22 @@ module Eikogram
           requiredfonts systemlanguage
         ].freeze
 
-        # Class-level cache for validated configurations
-        @configuration_validation_cache = {}
-        @configuration_validation_mutex = Mutex.new
-
+        # Validation memos are CONTEXT: per Ractor, never shared (a class
+        # ivar raises Ractor::IsolationError in a worker Ractor).
         class << self
-          attr_reader :configuration_validation_cache,
-                      :configuration_validation_mutex
+          def configuration_validation_cache
+            ractor_store[:configuration_validation_cache] ||= {}
+          end
+
+          def configuration_validation_mutex
+            ractor_store[:configuration_validation_mutex] ||= Mutex.new
+          end
+
+          private
+
+          def ractor_store
+            Ractor.current.respond_to?(:[]) ? Ractor.current : Thread.current
+          end
         end
 
         yaml do

@@ -29,7 +29,7 @@ RSpec.configure do |config|
       Eikogram::SvgConform::ProfileCompiler.compile_cache.clear
     end
 
-    # Clear Profiles module cache
+    # Clear the per-Ractor Profiles cache
     if defined?(Eikogram::SvgConform::Profiles)
       Eikogram::SvgConform::Profiles.clear_cache!
     end

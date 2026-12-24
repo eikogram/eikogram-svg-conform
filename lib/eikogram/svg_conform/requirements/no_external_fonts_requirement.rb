@@ -20,6 +20,15 @@ module Eikogram
           map "check_style_fonts", to: :check_style_fonts
         end
 
+        # Only names the SAX path inspects. check_font_face is left out:
+        # check_font_face_element_sax is a no-op, so font-face-uri hrefs are
+        # not checked during validation.
+        def coverage
+          names = check_style_fonts ? ["style"] : []
+          super.merge(elements: names, attributes: names.dup,
+                      scope: "external-resources")
+        end
+
         def check(node, context)
           return unless element?(node)
 
