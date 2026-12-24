@@ -45,12 +45,27 @@ RSpec.describe Eikogram::SvgConform::CoverageMatrix do
     end
 
     it "reports document scope for a requirement without a coverage override" do
+      # A spec-local class, so no shipped requirement gaining an override
+      # can change what this example checks.
+      requirement_class = Class.new(Eikogram::SvgConform::Requirements::BaseRequirement)
+      profile = Eikogram::SvgConform::Profile.new(
+        name: "no-override", requirements: [requirement_class.new(id: "plain")],
+      )
+
+      expect(requirement_class.instance_method(:coverage).owner)
+        .to eq(Eikogram::SvgConform::Requirements::BaseRequirement)
+      expect(profile.coverage_matrix.fetch("plain").fetch(:coverage)).to eq(
+        elements: [], attributes: [], attribute_patterns: [], scope: "document",
+      )
+    end
+
+    it "reports the viewBox attribute of the svg element" do
       profile = Eikogram::SvgConform::Profiles.get(:base)
 
       expect(profile.coverage_matrix.fetch("viewbox_required")).to eq(
         type: "ViewboxRequiredRequirement",
-        coverage: { elements: [], attributes: [], attribute_patterns: [],
-                    scope: "document" },
+        coverage: { elements: ["svg"], attributes: ["viewBox"],
+                    attribute_patterns: [], scope: "root-element" },
       )
     end
 

@@ -36,6 +36,20 @@ module Eikogram
           map "allow_rdf_metadata", to: :allow_rdf_metadata
         end
 
+        def coverage
+          # Mirrors the allow-list validate_sax_element enforces.
+          allowed = allowed_namespaces.to_a
+          allowed += RDF_NAMESPACES if allow_rdf_metadata
+          namespaces = (allowed + disallowed_namespaces.to_a).uniq
+          super.merge(
+            # The namespace of every element is checked, so no element list
+            # narrows the coverage (an empty list means all elements).
+            elements: [], attributes: ["xmlns"],
+            attribute_patterns: namespaces.map { |namespace| "{#{namespace}}*" },
+            scope: "element-namespace"
+          )
+        end
+
         def validate_document(document, context)
           root = document.root
           return unless root

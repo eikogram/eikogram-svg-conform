@@ -12,6 +12,14 @@ module Eikogram
           font-style opacity visibility display
         ].freeze
 
+        def coverage
+          super.merge(
+            attributes: ["style"],
+            attribute_patterns: PROMOTABLE_PROPERTIES.map { |property| "style:#{property}" },
+            scope: "style-promotion",
+          )
+        end
+
         def validate_document(document, context)
           document.xpath("//*[@style]").each do |element|
             style_attr = element["style"]

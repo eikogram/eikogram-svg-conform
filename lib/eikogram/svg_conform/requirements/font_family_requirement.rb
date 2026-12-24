@@ -25,6 +25,10 @@ module Eikogram
           map "default_fallback", to: :default_fallback
         end
 
+        def coverage
+          super.merge(attributes: ["font-family"], scope: "font-family")
+        end
+
         def check(node, context)
           return unless element?(node)
 

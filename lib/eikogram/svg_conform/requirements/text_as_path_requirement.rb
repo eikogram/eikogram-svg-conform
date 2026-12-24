@@ -45,6 +45,11 @@ module Eikogram
           end
         end
 
+        def coverage
+          super.merge(elements: %w[text image path], attributes: ["d"],
+                      scope: "text-as-path")
+        end
+
         def needs_deferred_validation?
           true
         end

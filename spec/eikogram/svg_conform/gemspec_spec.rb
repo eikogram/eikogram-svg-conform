@@ -35,6 +35,21 @@ RSpec.describe "eikogram-svg-conform.gemspec" do # rubocop:disable RSpec/Describ
     expect(Eikogram::SvgConform.lens_core_available?).to be_truthy.or be_falsey
   end
 
+  it "ships no files from the pre-rename lib/svg_conform tree" do
+    # Main moved the code to lib/eikogram/svg_conform under
+    # Eikogram::SvgConform; old-path copies are broken (their require_relative
+    # targets no longer exist) and must not reach the gem.
+    stale = specification.files.grep(%r{\Alib/svg_conform/})
+
+    expect(stale).to be_empty
+  end
+
+  it "keeps no specs in the pre-rename spec/svg_conform tree" do
+    # Specs live under spec/eikogram/svg_conform; an old-path copy runs the
+    # same examples twice.
+    expect(Dir.glob("spec/svg_conform/**/*_spec.rb")).to be_empty
+  end
+
   it "keeps the committed lockfile in sync with the gem version" do
     # The release flow (metanorma/ci rubygems-release) deletes the lock and
     # bumps version.rb without restoring it: staleness is this repo's own

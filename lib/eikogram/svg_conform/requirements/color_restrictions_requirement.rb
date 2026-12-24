@@ -24,6 +24,17 @@ module Eikogram
           map "black_and_white_threshold", to: :black_and_white_threshold
         end
 
+        COLOR_PROPERTIES = %w[fill stroke color stop-color flood-color
+                              lighting-color].freeze
+
+        def coverage
+          super.merge(
+            attributes: COLOR_PROPERTIES + ["style"],
+            attribute_patterns: COLOR_PROPERTIES.map { |property| "style:#{property}" },
+            scope: "color-restriction",
+          )
+        end
+
         def check(node, context)
           return unless element?(node)
 

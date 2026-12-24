@@ -189,7 +189,7 @@ runs and the names each covers:
 matrix = profile.coverage_matrix
 matrix.keys                             # => ["viewbox_required", "colors"]
 matrix["colors"][:type]                 # => "ColorRestrictionsRequirement"
-matrix["colors"][:coverage][:scope]     # => "document"
+matrix["colors"][:coverage][:scope]     # => "color-restriction"
 ----
 
 Each entry has the requirement `type` and a `coverage` hash with `elements`,

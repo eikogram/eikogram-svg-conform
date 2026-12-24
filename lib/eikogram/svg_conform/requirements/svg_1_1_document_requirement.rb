@@ -45,6 +45,13 @@ module Eikogram
           map "rule", to: :rule
         end
 
+        # Every rule reads the whole source text, so no element or attribute
+        # list applies: the scope is the entire document.
+        def coverage
+          super.merge(elements: [], attributes: [], attribute_patterns: [],
+                      scope: "document")
+        end
+
         def validate_source(source, context)
           return if source.nil?
           unless RULES.include?(rule)

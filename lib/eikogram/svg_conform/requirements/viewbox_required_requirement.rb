@@ -15,6 +15,11 @@ module Eikogram
           map "type", to: :type
         end
 
+        def coverage
+          super.merge(elements: ["svg"], attributes: ["viewBox"],
+                      scope: "root-element")
+        end
+
         def validate_document(document, context)
           root = document.root
           return unless root&.name == "svg"
