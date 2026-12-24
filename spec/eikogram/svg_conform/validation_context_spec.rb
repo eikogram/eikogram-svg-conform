@@ -8,7 +8,7 @@ RSpec.describe Eikogram::SvgConform::ValidationContext do
   describe "#record_element" do
     let(:counts) { context.coverage_tally.to_coverage.counts }
 
-    it "checks only names declared by the profile, reading the matrix once" do
+    it "checks only names declared by the profile, reading each declaration once" do
       profile.add_requirement(
         Eikogram::SvgConform::Requirements::ViewboxRequiredRequirement.new(id: "viewbox"),
       )
@@ -17,7 +17,9 @@ RSpec.describe Eikogram::SvgConform::ValidationContext do
           id: "forbidden", forbidden_elements: ["script"],
         ),
       )
-      expect(profile).to receive(:coverage_matrix).once.and_call_original
+      profile.requirements.each do |requirement|
+        expect(requirement).to receive(:coverage).once.and_call_original
+      end
 
       %w[svg circle script circle].each { |name| context.record_element(name) }
 
@@ -56,9 +58,11 @@ RSpec.describe Eikogram::SvgConform::ValidationContext do
         .to include("seen" => 1, "checked" => 0)
     end
 
-    it "skips the matrix and tally when LensCore coverage is unavailable" do
+    it "skips coverage declarations and the tally when LensCore coverage is unavailable" do
       hide_const("LensCore::Coverage::Tally")
-      expect(profile).not_to receive(:coverage_matrix)
+      requirement = Eikogram::SvgConform::Requirements::ViewboxRequiredRequirement.new
+      profile.add_requirement(requirement)
+      expect(requirement).not_to receive(:coverage)
 
       context.record_element("circle")
       expect(context.coverage_tally).to be_nil

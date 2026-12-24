@@ -182,7 +182,7 @@ module Eikogram
         return if @source.is_a?(String) && !@source.valid_encoding?
 
         @requirements.each do |req|
-          req.validate_source(@source, @context)
+          req.validate_source(@source, @context) if req.respond_to?(:validate_source)
         end
       end
 

@@ -281,22 +281,30 @@ module Eikogram
 
       def prepare_element_coverage
         @covered_elements = Set.new
-        return unless profile
 
-        profile.coverage_matrix.each_value do |entry|
-          coverage = entry.fetch(:coverage)
-          elements = coverage.fetch(:elements)
-          # An allowlist checks rejected names too. An unrestricted namespace
-          # check applies to every element, even with no names listed.
-          if entry[:type] == "AllowedElementsRequirement" ||
-              (coverage[:scope] == "element-namespace" && elements.empty?) ||
-              (entry[:type] == "ForbiddenContentRequirement" && elements.include?("*"))
+        # The matrix is keyed by ID, which can be missing or shared.
+        Array(profile&.requirements).each do |requirement|
+          next unless requirement.respond_to?(:coverage)
+
+          coverage = requirement.coverage
+          next unless coverage.is_a?(Hash) && coverage[:elements].is_a?(Array)
+
+          elements = coverage[:elements]
+          if covers_all_elements?(requirement, elements, coverage[:scope])
             @covers_all_elements = true
             break
           end
 
           @covered_elements.merge(elements)
         end
+      end
+
+      def covers_all_elements?(requirement, elements, scope)
+        # An allowlist checks rejected names too. Namespace checks with no
+        # element restriction apply to every name.
+        requirement.is_a?(Requirements::AllowedElementsRequirement) ||
+          (scope == "element-namespace" && elements.empty?) ||
+          (requirement.is_a?(Requirements::ForbiddenContentRequirement) && elements.include?("*"))
       end
 
       def record_element_finding(issue, severity)
